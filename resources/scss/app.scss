@@ -1,0 +1,62 @@
+@use '@fontsource-variable/figtree';
+@use 'bootstrap/scss/bootstrap' as bs with (
+    $primary: #0b5563,
+    $secondary: #52646a,
+    $success: #2c7a4b,
+    $warning: #f2a541,
+    $danger: #b3362b,
+    $dark: #10262c,
+    $body-color: #1b2b30,
+    $body-bg: #f6f8f8,
+    $border-color: #d7dfe0,
+    $font-family-sans-serif: ('Figtree Variable', system-ui, sans-serif),
+    $headings-font-weight: 700,
+    $display-font-weight: 700,
+    $border-radius: 0.5rem,
+    $border-radius-lg: 0.75rem,
+    $link-decoration: none,
+    $link-hover-decoration: underline,
+    $enable-smooth-scroll: false
+);
+@use 'bootstrap-icons/font/bootstrap-icons' with (
+    $bootstrap-icons-font-dir: 'bootstrap-icons/font/fonts'
+);
+
+// Kısa sayfalarda altbilgi ekranın altında kalsın.
+.app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.app-main {
+    flex: 1 0 auto;
+}
+
+.skip-link:focus {
+    position: fixed;
+    z-index: 1080;
+    top: 0.5rem;
+    left: 0.5rem;
+}
+
+.hero {
+    padding-block: 3.5rem;
+    color: bs.$white;
+    background-color: bs.$dark;
+
+    @include bs.media-breakpoint-up(lg) {
+        padding-block: 6rem;
+    }
+
+    &__title {
+        max-width: 18ch;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+    }
+
+    &__lead {
+        max-width: 52ch;
+        color: rgba(bs.$white, 0.8);
+    }
+}

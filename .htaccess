@@ -1,0 +1,4 @@
+# Proje XAMPP htdocs altında durduğunda Apache'nin .env, veritabanı ve kaynak
+# dosyalarını sunmasını engeller. Uygulama `php artisan serve` ile ya da web
+# sunucusunun kök dizini `public/` olacak şekilde çalıştırılmalıdır.
+Require all denied

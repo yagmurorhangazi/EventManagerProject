@@ -35,6 +35,11 @@ class EventController extends Controller
     {
         Gate::authorize('view', $event);
 
+        // Katılmak için üye olan, giriş yapan ya da e-postasını doğrulayan kişi bu sayfaya geri döner.
+        if (! $request->user()?->hasVerifiedEmail()) {
+            redirect()->setIntendedUrl(route('events.show', $event));
+        }
+
         return view('events.show', [
             'event' => $event->load('category', 'organizer')->loadCount('activeRegistrations'),
             'isRegistered' => $request->user()?->isRegisteredFor($event) ?? false,

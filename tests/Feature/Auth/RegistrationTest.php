@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Arr;
@@ -12,13 +13,24 @@ function registrationData(array $overrides = []): array
         'email' => 'ayse@example.com',
         'password' => 'guclu-sifre-1',
         'password_confirmation' => 'guclu-sifre-1',
+        'role' => 'attendee',
         ...$overrides,
     ];
 }
 
-it('shows the registration form', function () {
-    $this->get(route('register'))->assertOk()->assertSee(__('auth.register.title'));
+it('lets people sign up as an attendee or an organizer, but not as an admin', function () {
+    $this->get(route('register'))
+        ->assertOk()
+        ->assertSeeInOrder([UserRole::Attendee->label(), UserRole::Organizer->label()])
+        ->assertSee(['value="attendee"', 'value="organizer"'], escape: false)
+        ->assertDontSee('value="admin"', escape: false);
 });
+
+it('gives the account the chosen role without waiting for an approval', function (UserRole $role) {
+    $this->post(route('register.store'), registrationData(['role' => $role->value]))->assertSessionHasNoErrors();
+
+    expect(User::sole()->role)->toBe($role);
+})->with([UserRole::Attendee, UserRole::Organizer]);
 
 it('registers a user and sends a verification email', function () {
     Notification::fake();
@@ -53,6 +65,9 @@ it('rejects invalid registration data', function (array $overrides, string $fiel
     'email taken in another case' => [['email' => 'KAYITLI@example.com'], 'email'],
     'short password' => [['password' => 'abc1', 'password_confirmation' => 'abc1'], 'password'],
     'password without a number' => [['password' => 'sadeceharf', 'password_confirmation' => 'sadeceharf'], 'password'],
+    'admin as role' => [['role' => 'admin'], 'role'],
+    'unknown role' => [['role' => 'superuser'], 'role'],
+    'array as role' => [['role' => ['organizer']], 'role'],
     'confirmation mismatch' => [['password_confirmation' => 'baska-sifre-1'], 'password'],
 ]);
 
@@ -60,7 +75,7 @@ it('requires every field', function (string $field) {
     $this->post(route('register.store'), Arr::except(registrationData(), $field))->assertSessionHasErrors($field);
 
     $this->assertGuest();
-})->with(['name', 'email', 'password']);
+})->with(['name', 'email', 'password', 'role']);
 
 it('limits how many registrations one address can attempt', function () {
     foreach (range(1, 5) as $attempt) {

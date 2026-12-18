@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ApplicationStatus;
 use App\Enums\EventStatus;
 use App\Enums\UserRole;
 
@@ -14,9 +13,9 @@ it('only allows moving forward through the event lifecycle', function (EventStat
     'cancelled' => [EventStatus::Cancelled, []],
 ]);
 
-it('has a Turkish label for every enum case', function (UserRole|EventStatus|ApplicationStatus $case) {
+it('has a Turkish label for every enum case', function (UserRole|EventStatus $case) {
     expect($case->label())->not->toStartWith('enums.');
-})->with([...UserRole::cases(), ...EventStatus::cases(), ...ApplicationStatus::cases()]);
+})->with([...UserRole::cases(), ...EventStatus::cases()]);
 
 it('offers the cases as options for a select box', function () {
     expect(EventStatus::options())->toBe(['draft' => 'Taslak', 'published' => 'Yayında', 'cancelled' => 'İptal edildi']);

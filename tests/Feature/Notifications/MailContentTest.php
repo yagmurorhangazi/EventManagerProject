@@ -1,10 +1,8 @@
 <?php
 
 use App\Models\Event;
-use App\Models\OrganizerApplication;
 use App\Models\User;
 use App\Notifications\EventCancelledNotification;
-use App\Notifications\OrganizerApplicationReviewedNotification;
 use App\Notifications\QueuedMailNotification;
 use App\Notifications\RegistrationCancelledNotification;
 use App\Notifications\RegistrationConfirmedNotification;
@@ -44,16 +42,6 @@ it('does not link to the page of a cancelled event, which may have been deleted'
     expect(renderedMail(new EventCancelledNotification($this->event)))
         ->toContain('Caz Gecesi', '5 Mart 2027 Cuma, 20:00', route('events.index'))
         ->not->toContain(route('events.show', $this->event));
-});
-
-it('tells applicants the decision and the reason of a rejection', function () {
-    $approved = OrganizerApplication::factory()->approved()->create();
-    $rejected = OrganizerApplication::factory()->rejected()->create(['review_note' => 'Örnek etkinlik ekle.']);
-
-    expect(renderedMail(new OrganizerApplicationReviewedNotification($approved)))->toContain(route('manage.events.create'))
-        ->and(renderedMail(new OrganizerApplicationReviewedNotification($rejected)))
-        ->toContain('Örnek etkinlik ekle.', route('organizer-application.create'))
-        ->not->toContain(route('manage.events.create'));
 });
 
 it('never turns an event title into a link or markup', function () {

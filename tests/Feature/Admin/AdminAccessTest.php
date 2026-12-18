@@ -1,8 +1,6 @@
 <?php
 
-use App\Enums\ApplicationStatus;
 use App\Models\Category;
-use App\Models\OrganizerApplication;
 use App\Models\User;
 
 // Geçersiz veriyle de 403 dönmeli: yetki, doğrulamadan önce denetlenir.
@@ -19,9 +17,6 @@ dataset('admin requests', [
     'update user role' => ['put', fn () => route('admin.users.update', User::factory()->create())],
     'delete user' => ['delete', fn () => route('admin.users.destroy', User::factory()->create())],
     'restore user' => ['patch', fn () => route('admin.users.restore', tap(User::factory()->create())->delete())],
-    'list applications' => ['get', fn () => route('admin.organizer-applications.index')],
-    'show application' => ['get', fn () => route('admin.organizer-applications.show', OrganizerApplication::factory()->create())],
-    'review application' => ['put', fn () => route('admin.organizer-applications.update', OrganizerApplication::factory()->create())],
 ]);
 
 it('answers attendees and organizers with 403', function (string $method, string $url) {
@@ -36,12 +31,4 @@ it('sends guests to the login page', function (string $method, string $url) {
 it('shows the admin menu only to admins', function () {
     $this->actingAs(User::factory()->admin()->create())->get(route('dashboard'))->assertSee(route('admin.users.index'));
     $this->actingAs(User::factory()->organizer()->create())->get(route('dashboard'))->assertDontSee(route('admin.users.index'));
-});
-
-it('does not let an application be put back to pending', function () {
-    $application = OrganizerApplication::factory()->create();
-
-    $this->actingAs(User::factory()->admin()->create())
-        ->put(route('admin.organizer-applications.update', $application), ['status' => ApplicationStatus::Pending->value])
-        ->assertSessionHasErrors('status');
 });

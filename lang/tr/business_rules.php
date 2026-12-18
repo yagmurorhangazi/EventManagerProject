@@ -10,6 +10,4 @@ return [
     'event_full' => 'Kontenjan doldu. Biri kaydını iptal ederse yeniden deneyebilirsin.',
     'already_registered' => 'Bu etkinliğe zaten kayıtlısın.',
     'not_registered' => 'Bu etkinlikte iptal edilecek bir kaydın yok.',
-    'application_already_pending' => 'Değerlendirme bekleyen bir başvurun zaten var.',
-    'application_already_reviewed' => 'Bu başvuru daha önce değerlendirilmiş.',
 ];

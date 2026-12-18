@@ -2,14 +2,13 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
-use App\Http\Controllers\Admin\OrganizerApplicationController as AdminOrganizerApplicationController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\BecomeOrganizerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Manage\AttendeeController;
 use App\Http\Controllers\Manage\EventController as ManageEventController;
-use App\Http\Controllers\OrganizerApplicationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
@@ -33,8 +32,7 @@ Route::middleware('auth')->group(function () {
                 Route::delete('/', 'destroy')->name('destroy');
             });
 
-        Route::get('/organizer-application', [OrganizerApplicationController::class, 'create'])->name('organizer-application.create');
-        Route::post('/organizer-application', [OrganizerApplicationController::class, 'store'])->name('organizer-application.store');
+        Route::post('/become-organizer', BecomeOrganizerController::class)->name('become-organizer');
 
         // Aşağıdaki gruplarda erişimi rota değil policy'ler belirler (Gate::authorize ve Form Request::authorize).
         Route::prefix('manage')->name('manage.')->group(function () {
@@ -51,10 +49,6 @@ Route::middleware('auth')->group(function () {
 
             Route::resource('users', UserController::class)->only(['index', 'edit', 'update', 'destroy']);
             Route::patch('users/{user}/restore', [UserController::class, 'restore'])->withTrashed()->name('users.restore');
-
-            Route::resource('organizer-applications', AdminOrganizerApplicationController::class)
-                ->only(['index', 'show', 'update'])
-                ->parameters(['organizer-applications' => 'application']);
         });
     });
 });

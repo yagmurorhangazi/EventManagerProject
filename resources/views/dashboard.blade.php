@@ -36,4 +36,14 @@
             {{ $pastEvents->links() }}
         </section>
     @endif
+
+    @can('becomeOrganizer', App\Models\User::class)
+        <x-card :title="__('dashboard.become_organizer_title')" class="mt-5">
+            <p class="text-secondary">{{ __('dashboard.become_organizer_lead') }}</p>
+            <form method="POST" action="{{ route('become-organizer') }}">
+                @csrf
+                <button class="btn btn-outline-primary" type="submit">{{ __('dashboard.become_organizer') }}</button>
+            </form>
+        </x-card>
+    @endcan
 </x-page>

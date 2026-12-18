@@ -4,16 +4,10 @@ use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 
-it('makes new accounts attendees', function () {
-    $this->post(route('register.store'), [
-        'name' => 'Ayşe Yılmaz',
-        'email' => 'ayse@example.com',
-        'password' => 'guclu-sifre-1',
-        'password_confirmation' => 'guclu-sifre-1',
-        'role' => UserRole::Admin->value,
-    ]);
+it('makes an account an attendee unless a role is given', function () {
+    $user = User::create(['name' => 'Ayşe Yılmaz', 'email' => 'ayse@example.com', 'password' => 'guclu-sifre-1']);
 
-    expect(User::sole()->role)->toBe(UserRole::Attendee);
+    expect($user->fresh()->role)->toBe(UserRole::Attendee);
 });
 
 it('does not let the role be mass assigned', function () {

@@ -22,6 +22,5 @@ return [
     'registered' => 'Kaydın alındı. Ayrıntıları e-posta adresine gönderiyoruz.',
     'registration-cancelled' => 'Kaydın iptal edildi.',
 
-    'application-submitted' => 'Başvurun alındı.',
-    'application-reviewed' => 'Başvuru değerlendirildi.',
+    'became-organizer' => 'Artık organizatörsün. İlk etkinliğini hemen oluşturabilirsin.',
 ];

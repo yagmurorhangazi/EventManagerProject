@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 class DeleteUserAction
 {
     /**
-     * Hesabı siler, başlamamış etkinliklerde tuttuğu yerleri boşaltır ve bekleyen başvurusunu kaldırır.
+     * Hesabı siler ve başlamamış etkinliklerde tuttuğu yerleri boşaltır.
      * Geçmiş kayıtlar katılımcı listelerinde kalır.
      */
     public function execute(User $user): void
@@ -19,8 +19,6 @@ class DeleteUserAction
                 ->active()
                 ->whereIn('event_id', Event::upcoming()->select('id'))
                 ->update(['cancelled_at' => now()]);
-
-            $user->organizerApplications()->pending()->delete();
 
             $user->delete();
         });

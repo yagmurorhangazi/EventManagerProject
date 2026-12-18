@@ -1,13 +1,11 @@
 @props(['status'])
 
 @php
-    use App\Enums\ApplicationStatus;
     use App\Enums\EventStatus;
 
     $color = match ($status) {
-        EventStatus::Published, ApplicationStatus::Approved => 'success',
-        EventStatus::Cancelled, ApplicationStatus::Rejected => 'danger',
-        ApplicationStatus::Pending => 'warning',
+        EventStatus::Published => 'success',
+        EventStatus::Cancelled => 'danger',
         EventStatus::Draft => 'secondary',
     };
 @endphp

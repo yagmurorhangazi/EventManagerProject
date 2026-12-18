@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Category;
-use App\Models\OrganizerApplication;
 use App\Models\User;
 
 dataset('non-admins', [
@@ -20,9 +19,7 @@ it('reserves administration for admins', function () {
         ->and($admin->can('viewAny', User::class))->toBeTrue()
         ->and($admin->can('updateRole', $other))->toBeTrue()
         ->and($admin->can('delete', $other))->toBeTrue()
-        ->and($admin->can('restore', $other))->toBeTrue()
-        ->and($admin->can('viewAny', OrganizerApplication::class))->toBeTrue()
-        ->and($admin->can('review', OrganizerApplication::factory()->create()))->toBeTrue();
+        ->and($admin->can('restore', $other))->toBeTrue();
 });
 
 it('refuses administration to everyone else', function (User $user) {
@@ -35,9 +32,7 @@ it('refuses administration to everyone else', function (User $user) {
         ->and($user->can('viewAny', User::class))->toBeFalse()
         ->and($user->can('updateRole', $other))->toBeFalse()
         ->and($user->can('delete', $other))->toBeFalse()
-        ->and($user->can('restore', $other))->toBeFalse()
-        ->and($user->can('viewAny', OrganizerApplication::class))->toBeFalse()
-        ->and($user->can('review', OrganizerApplication::factory()->create()))->toBeFalse();
+        ->and($user->can('restore', $other))->toBeFalse();
 })->with('non-admins');
 
 it('stops admins from demoting or deleting themselves', function () {
@@ -47,8 +42,8 @@ it('stops admins from demoting or deleting themselves', function () {
         ->and($admin->can('delete', $admin))->toBeFalse();
 });
 
-it('only lets attendees apply to become organizers', function () {
-    expect(User::factory()->create()->can('create', OrganizerApplication::class))->toBeTrue()
-        ->and(User::factory()->organizer()->create()->can('create', OrganizerApplication::class))->toBeFalse()
-        ->and(User::factory()->admin()->create()->can('create', OrganizerApplication::class))->toBeFalse();
+it('only lets attendees become organizers', function () {
+    expect(User::factory()->create()->can('becomeOrganizer', User::class))->toBeTrue()
+        ->and(User::factory()->organizer()->create()->can('becomeOrganizer', User::class))->toBeFalse()
+        ->and(User::factory()->admin()->create()->can('becomeOrganizer', User::class))->toBeFalse();
 });

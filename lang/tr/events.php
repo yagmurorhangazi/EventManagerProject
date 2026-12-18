@@ -20,10 +20,21 @@ return [
 
     // Kayıt
     'register' => 'Kayıt ol',
+    'sign_up_to_join' => 'Katılmak için üye ol',
+    'already_member' => 'Zaten üye misin?',
+    'verify_to_join' => 'Katılmak için e-postanı doğrula',
     'registered' => 'Bu etkinliğe kayıtlısın.',
     'registration_closed' => 'Kayıtlar kapalı.',
     'cancel_registration' => 'Kaydımı iptal et',
     'cancel_registration_confirm' => 'Yerin başka birine açılacak. Kontenjan dolmadıysa sonradan yeniden kayıt olabilirsin.',
+
+    'share' => [
+        'title' => 'Etkinliği paylaş',
+        'link' => 'Etkinlik bağlantısı',
+        'copy' => 'Kopyala',
+        'copied' => 'Bağlantı kopyalandı.',
+        'native' => 'Uygulamayla paylaş',
+    ],
 
     // Yönetim sayfaları
     'mine' => 'Etkinliklerim',

@@ -79,14 +79,6 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * @return HasMany<OrganizerApplication, $this>
-     */
-    public function organizerApplications(): HasMany
-    {
-        return $this->hasMany(OrganizerApplication::class);
-    }
-
-    /**
      * @param  Builder<$this>  $query
      */
     #[Scope]

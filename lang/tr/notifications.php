@@ -6,7 +6,6 @@ return [
     'where' => '**Nerede:** :venue, :address',
     'view_event' => 'Etkinliği gör',
     'browse_events' => 'Diğer etkinliklere göz at',
-    'apply_again' => 'Yeniden başvur',
 
     'registration_confirmed' => [
         'subject' => 'Kaydın alındı: :event',
@@ -24,17 +23,5 @@ return [
         'subject' => 'Etkinlik iptal edildi: :event',
         'intro' => '**:event** etkinliği iptal edildi. Planlanan tarih: :date.',
         'outro' => 'Senin bir şey yapmana gerek yok.',
-    ],
-
-    'application_approved' => [
-        'subject' => 'Organizatör başvurun onaylandı',
-        'intro' => 'Artık kendi etkinliklerini oluşturup yayınlayabilirsin.',
-    ],
-
-    'application_rejected' => [
-        'subject' => 'Organizatör başvurun onaylanmadı',
-        'intro' => 'Başvurunu inceledik ama bu kez onaylayamadık.',
-        'reason' => '**Gerekçe:** :note',
-        'outro' => 'Eksikleri tamamlayıp yeniden başvurabilirsin.',
     ],
 ];

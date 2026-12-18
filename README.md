@@ -1,6 +1,6 @@
 # Event Manager
 
-Etkinlik yayınlamak ve etkinliklere kaydolmak için geliştirilmiş bir web uygulaması. Organizatörler etkinliklerini yönetir ve katılımcı listesini indirir; katılımcılar etkinlikleri arar, kaydolur ve kayıtlarını iptal eder; yöneticiler kategorileri, kullanıcıları ve organizatör başvurularını yönetir.
+Etkinlik yayınlamak ve etkinliklere kaydolmak için geliştirilmiş bir web uygulaması. Organizatörler etkinliklerini yönetir ve katılımcı listesini indirir; katılımcılar etkinlikleri arar, kaydolur ve kayıtlarını iptal eder; yöneticiler kategorileri ve kullanıcıları yönetir. Üye olan herkes onay beklemeden etkinlik oluşturabilir.
 
 **Teknolojiler:** Laravel 13, PHP 8.5 (en az 8.4.1), Bootstrap 5.3, Vite 8, Laravel Fortify, Pest, Larastan (seviye 6), Pint. Geliştirmede SQLite veya MySQL, canlıda MySQL.
 
@@ -17,7 +17,9 @@ Etkinlik yayınlamak ve etkinliklere kaydolmak için geliştirilmiş bir web uyg
 | ![Durum ve doluluk oranlarıyla organizatörün etkinlikleri](docs/screenshots/manage-events.png) | ![Bir etkinliğin katılımcı listesi](docs/screenshots/attendees.png) |
 
 <details>
-<summary>Telefon görünümü</summary>
+<summary>Üye kaydı ve telefon görünümü</summary>
+
+<img src="docs/screenshots/register.png" alt="Katılımcı ya da organizatör seçilen üye kaydı formu" width="600">
 
 <img src="docs/screenshots/mobile.png" alt="Etkinlik sayfasının telefondaki görünümü" width="300">
 
@@ -69,17 +71,19 @@ Uygulama <http://localhost:8000> adresinde açılır.
 | Rol | Yapabildikleri |
 |---|---|
 | Ziyaretçi | Yayındaki etkinlikleri listeler, arar ve filtreler |
-| Katılımcı (yeni üyelerin rolü) | Etkinliğe kaydolur, kaydını iptal eder, organizatörlüğe başvurur |
-| Organizatör | Kendi etkinliklerini yönetir, katılımcıları görür ve CSV indirir |
-| Yönetici | Tüm etkinlikleri, kategorileri, kullanıcıları ve organizatör başvurularını yönetir |
+| Katılımcı | Etkinliğe kaydolur, kaydını iptal eder, isterse tek tıkla organizatör olur |
+| Organizatör | Katılımcının yaptıklarına ek olarak kendi etkinliklerini yönetir, katılımcıları görür ve CSV indirir |
+| Yönetici | Tüm etkinlikleri, kategorileri ve kullanıcıları yönetir |
 
+- **Hesap türü** üye olurken seçilir: katılımcı ya da organizatör. Yöneticilik formla alınamaz, yalnızca başka bir yönetici verebilir.
+- **Paylaşım:** Yayındaki her etkinliğin sayfasında kopyalanabilir bir bağlantı vardır. Bağlantıyı açan ziyaretçi üye olup e-postasını doğruladığında aynı etkinliğe geri döner.
 - **Kayıt** yalnızca yayındaki, başlamamış ve yeri olan etkinliğe alınır. E-postasını doğrulamamış kullanıcı kaydolamaz.
 - **Son yer** için aynı anda gelen istekler veritabanı kilidiyle sıraya girer; kapasite aşılamaz, aynı kişi iki kez kaydolamaz.
 - **Kapasite** kayıtlı kişi sayısının altına indirilemez.
 - **Durum** taslak → yayında → iptal sırasıyla değişir, geri dönmez. Taslaklar yetkisi olmayanlara 404 döner.
 - **Adres (slug)** başlıktan bir kez üretilir. Başlık değişse de aynı kalır, böylece paylaşılmış bağlantılar kırılmaz.
 - **Silme** geri alınabilir türdendir (soft delete). İçinde etkinlik olan kategori silinemez.
-- **E-posta** şu durumlarda gider: kayıt, kayıt iptali, etkinliğin iptali veya silinmesi, organizatör başvurusunun sonucu.
+- **E-posta** şu durumlarda gider: kayıt, kayıt iptali, etkinliğin iptali veya silinmesi.
 
 ## Veritabanı
 
@@ -89,8 +93,6 @@ erDiagram
     categories ||--o{ events : "gruplar"
     users ||--o{ registrations : "kaydolur"
     events ||--o{ registrations : "kayıt alır"
-    users ||--o{ organizer_applications : "başvurur"
-    users |o--o{ organizer_applications : "inceler"
 
     users {
         bigint id PK
@@ -130,15 +132,6 @@ erDiagram
         bigint user_id FK
         datetime cancelled_at "nullable, doluysa kayıt iptal"
     }
-    organizer_applications {
-        bigint id PK
-        bigint user_id FK
-        text motivation
-        string status "pending, approved, rejected"
-        bigint reviewed_by FK "nullable"
-        datetime reviewed_at "nullable"
-        string review_note "nullable"
-    }
 ```
 
 Her tabloda ayrıca `created_at` ve `updated_at` vardır. Laravel'in kendi tabloları (oturum, önbellek, kuyruk, şifre sıfırlama) çizimde yer almaz.
@@ -151,7 +144,7 @@ Her tabloda ayrıca `created_at` ve `updated_at` vardır. Laravel'in kendi tablo
 app/
   Actions/         Her biri tek bir iş yapan sınıflar: etkinliğe kaydol, etkinliği iptal et ...
   Contracts/       ImageStorage interface'i
-  Enums/           Roller, etkinlik ve başvuru durumları
+  Enums/           Roller ve etkinlik durumları
   Exceptions/      Kullanıcıya uyarı olarak gösterilen iş kuralı ihlalleri
   Http/
     Controllers/   İsteği alır, Action'ı çağırır, yanıtı döndürür (Admin/ ve Manage/ alt klasörleri)
@@ -202,7 +195,7 @@ Aynı ayrım CSV'de de var: [`AttendeeController`](app/Http/Controllers/Manage/A
 
 ### I: Küçük ve amaca uygun interface
 
-`ImageStorage` yalnızca uygulamanın ihtiyaç duyduğu üç metodu içerir: `store`, `delete`, `url`. Action'lar, onlarca metodu olan Laravel dosya sistemi interface'ine bağımlı değildir. Benzer biçimde [`HasOptions`](app/Enums/HasOptions.php) yalnızca seçim kutusunda gösterilen enum'larda kullanılır; `ApplicationStatus` ihtiyaç duymadığı için onu almaz.
+`ImageStorage` yalnızca uygulamanın ihtiyaç duyduğu üç metodu içerir: `store`, `delete`, `url`. Action'lar, onlarca metodu olan Laravel dosya sistemi interface'ine bağımlı değildir.
 
 ### D: Soyutlamaya bağımlılık
 
@@ -235,7 +228,7 @@ Doğrulama kuralları Form Request sınıflarındadır. Tek istisna üye kaydı,
 - **İstek sınırı:** Giriş, üye kaydı, şifre sıfırlama ve etkinlik kaydı sınırlıdır ([`FortifyServiceProvider`](app/Providers/FortifyServiceProvider.php), [`AppServiceProvider`](app/Providers/AppServiceProvider.php)).
 - **Oturum:** Şifre değişince diğer cihazlardaki oturumlar kapanır.
 - **Yüklenen görseller:** Yalnızca JPG, PNG ve WebP, en fazla 2 MB. Türe dosyanın içeriğinden bakılır, dosya adı rastgele üretilir.
-- **Rol ataması:** `role` alanı `$fillable` dışındadır; formdan gönderilen rol yok sayılır.
+- **Rol ataması:** `role` alanı `$fillable` dışındadır. Üye kaydı yalnızca katılımcı ve organizatör rollerini kabul eder; formu değiştirip `admin` gönderen biri doğrulama hatası alır ([`CreateNewUser`](app/Actions/Fortify/CreateNewUser.php)).
 - **CSV:** `=` veya `+` gibi karakterlerle başlayan adlar Excel'de formül olarak çalışmaz.
 - **Canlı ortam:** `migrate:fresh` gibi veri silen komutlar `APP_ENV=production` iken çalışmaz.
 

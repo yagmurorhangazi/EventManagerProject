@@ -1,6 +1,14 @@
 @use('App\Enums\EventStatus')
 
 <x-layouts.app :title="$event->title">
+    {{-- Bağlantı WhatsApp gibi uygulamalarda paylaşıldığında çıkan önizleme. --}}
+    <x-slot:head>
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ $event->title }}">
+        <meta property="og:description" content="{{ Str::limit(Str::squish($event->description), 160) }}">
+        <meta property="og:url" content="{{ route('events.show', $event) }}">
+    </x-slot>
+
     <article class="container py-5">
         <x-flash />
 
@@ -33,6 +41,10 @@
                 </x-card>
 
                 @include('events._registration')
+
+                @if ($event->status === EventStatus::Published)
+                    <x-share-event :event="$event" class="mt-3" />
+                @endif
 
                 @can('viewAttendees', $event)
                     <a class="btn btn-outline-secondary w-100 mt-3" href="{{ route('manage.events.attendees.index', $event) }}">{{ __('attendees.title') }}</a>

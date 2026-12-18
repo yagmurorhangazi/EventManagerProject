@@ -3,6 +3,7 @@
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use Illuminate\Support\Facades\URL;
 
 it('registers and cancels from the event page', function () {
     $event = Event::factory()->create();
@@ -76,6 +77,38 @@ it('brings guests back to the event after they log in', function () {
 
     $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
         ->assertRedirect(route('events.show', $event));
+});
+
+it('brings newcomers back to the event after they sign up and verify their email', function () {
+    $event = Event::factory()->create();
+    $eventPage = route('events.show', $event);
+
+    $this->get($eventPage)->assertSee([route('register'), __('events.sign_up_to_join')]);
+
+    $this->post(route('register.store'), [
+        'name' => 'Ayşe Yılmaz',
+        'email' => 'ayse@example.com',
+        'password' => 'guclu-sifre-1',
+        'password_confirmation' => 'guclu-sifre-1',
+        'role' => 'attendee',
+    ])->assertRedirect($eventPage);
+
+    $this->get($eventPage)
+        ->assertSee([route('verification.notice'), __('events.verify_to_join')])
+        ->assertDontSee(route('events.registration.store', $event));
+
+    $user = User::firstWhere('email', 'ayse@example.com');
+    $verify = URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1($user->email)]);
+
+    $this->get($verify)->assertRedirect($eventPage);
+    $this->get($eventPage)->assertSee(route('events.registration.store', $event));
+});
+
+it('does not change where members go after logging in again', function () {
+    $event = Event::factory()->create();
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('events.show', $event))->assertSessionMissing('url.intended');
 });
 
 it('requires a verified email address', function () {

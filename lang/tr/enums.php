@@ -11,9 +11,4 @@ return [
         'published' => 'Yayında',
         'cancelled' => 'İptal edildi',
     ],
-    'application_status' => [
-        'pending' => 'Bekliyor',
-        'approved' => 'Onaylandı',
-        'rejected' => 'Reddedildi',
-    ],
 ];

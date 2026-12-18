@@ -11,9 +11,30 @@ it('shows a published event to guests', function () {
     $this->get(route('events.show', $event))
         ->assertOk()
         ->assertSee(['Caz Gecesi', '20 Mayıs 2027 Perşembe, 20:00', $event->venue, $event->organizer->name])
-        ->assertSee(route('events.registration.store', $event))
         ->assertDontSee(__('events.registered'))
         ->assertDontSee(route('manage.events.edit', $event));
+});
+
+it('offers a link to share only for published events', function () {
+    $event = Event::factory()->create();
+
+    $this->get(route('events.show', $event))
+        ->assertSee(__('events.share.title'))
+        ->assertSee('value="'.route('events.show', $event).'"', escape: false);
+
+    foreach ([Event::factory()->draft()->create(), Event::factory()->cancelled()->create()] as $unpublished) {
+        $this->actingAs($unpublished->organizer)->get(route('events.show', $unpublished))
+            ->assertOk()
+            ->assertDontSee(__('events.share.title'));
+    }
+});
+
+it('describes the event in link previews', function () {
+    $event = Event::factory()->create(['title' => 'Caz Gecesi', 'description' => "İlk satır.\n\nİkinci satır."]);
+
+    $this->get(route('events.show', $event))
+        ->assertSee('<meta property="og:title" content="Caz Gecesi">', escape: false)
+        ->assertSee('<meta property="og:description" content="İlk satır. İkinci satır.">', escape: false);
 });
 
 it('gives every category one of the five cover colors', function () {

@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Enums\EventStatus;
 use App\Models\Category;
 use App\Models\Event;
-use App\Models\OrganizerApplication;
 use App\Models\Registration;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -35,13 +34,6 @@ class DemoSeeder extends Seeder
         $crowd = User::factory(self::CROWD_SIZE)->create();
 
         $this->seedEvents($organizers, $crowd, $attendee);
-
-        OrganizerApplication::factory()->for($crowd[0])->create([
-            'motivation' => 'Üniversitemizin sinema kulübünü yönetiyorum. Her ay düzenlediğimiz gösterimleri buradan duyurmak istiyorum.',
-        ]);
-        OrganizerApplication::factory()->for($crowd[1])->create([
-            'motivation' => 'Mahallemizde hafta sonları seramik atölyesi açıyorum, kontenjan takibini tek yerden yapmak istiyorum.',
-        ]);
     }
 
     /**

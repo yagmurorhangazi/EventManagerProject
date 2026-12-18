@@ -11,6 +11,12 @@ class UserPolicy
         return $user->isAdmin();
     }
 
+    /** Yöneticiler zaten etkinlik oluşturabilir; bu yolla yetkilerini düşürmesinler. */
+    public function becomeOrganizer(User $user): bool
+    {
+        return $user->isAttendee();
+    }
+
     public function updateRole(User $user, User $target): bool
     {
         return $this->managesOther($user, $target);

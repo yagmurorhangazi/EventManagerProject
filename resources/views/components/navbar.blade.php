@@ -30,7 +30,6 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li><a class="dropdown-item" href="{{ route('admin.events.index') }}">{{ __('events.all') }}</a></li>
-                                <li><a class="dropdown-item" href="{{ route('admin.organizer-applications.index') }}">{{ __('organizer_applications.title') }}</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.users.index') }}">{{ __('users.title') }}</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.categories.index') }}">{{ __('categories.title') }}</a></li>
                             </ul>
@@ -42,8 +41,13 @@
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="{{ route('profile.edit') }}">{{ __('common.nav.profile') }}</a></li>
-                            @can('create', App\Models\OrganizerApplication::class)
-                                <li><a class="dropdown-item" href="{{ route('organizer-application.create') }}">{{ __('organizer_applications.apply_title') }}</a></li>
+                            @can('becomeOrganizer', App\Models\User::class)
+                                <li>
+                                    <form method="POST" action="{{ route('become-organizer') }}">
+                                        @csrf
+                                        <button class="dropdown-item" type="submit">{{ __('dashboard.become_organizer') }}</button>
+                                    </form>
+                                </li>
                             @endcan
                             <li>
                                 <form method="POST" action="{{ route('logout') }}">

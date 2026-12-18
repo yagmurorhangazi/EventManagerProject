@@ -17,7 +17,13 @@ return [
     ],
     'register' => [
         'title' => 'Üye ol',
-        'lead' => 'Etkinliklere kayıt olmak için bir hesap oluştur.',
+        'lead' => 'Etkinliklere katılmak ya da kendi etkinliğini düzenlemek için hesap oluştur.',
+        'role' => 'Nasıl kullanacaksın?',
+        'role_help' => [
+            'attendee' => 'Etkinlikleri keşfet ve katıl.',
+            'organizer' => 'Katıl ve kendi etkinliklerini düzenle.',
+        ],
+        'role_note' => 'Katılımcı seçersen sonradan tek tıkla organizatör olabilirsin.',
         'submit' => 'Hesap oluştur',
         'has_account' => 'Zaten hesabın var mı?',
     ],

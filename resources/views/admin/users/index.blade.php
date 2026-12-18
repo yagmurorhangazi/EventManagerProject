@@ -1,4 +1,4 @@
-<x-page :title="__('users.title')">
+<x-page :title="__('users.title')" panel>
     <form class="row g-2 mb-4" method="GET" action="{{ route('admin.users.index') }}" role="search">
         <div class="col-sm-8 col-lg-5">
             <label class="visually-hidden" for="q">{{ __('users.search') }}</label>

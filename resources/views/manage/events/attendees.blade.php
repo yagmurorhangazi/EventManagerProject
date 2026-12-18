@@ -1,4 +1,4 @@
-<x-page :title="__('attendees.title')">
+<x-page :title="__('attendees.title')" panel>
     @if ($registrations->isNotEmpty())
         <x-slot:actions>
             <a class="btn btn-primary" href="{{ route('manage.events.attendees.export', $event) }}">

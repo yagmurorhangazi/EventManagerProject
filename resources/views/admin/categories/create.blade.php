@@ -1,4 +1,4 @@
-<x-page :title="__('categories.create')">
+<x-page :title="__('categories.create')" panel>
     <x-card class="form-panel">
         <form method="POST" action="{{ route('admin.categories.store') }}">
             @csrf

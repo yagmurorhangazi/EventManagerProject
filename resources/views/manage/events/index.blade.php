@@ -1,4 +1,4 @@
-<x-page :title="__('events.mine')">
+<x-page :title="__('events.mine')" panel>
     <x-slot:actions>
         <a class="btn btn-primary" href="{{ route('manage.events.create') }}">{{ __('events.create') }}</a>
     </x-slot>

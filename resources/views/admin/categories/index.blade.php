@@ -1,4 +1,4 @@
-<x-page :title="__('categories.title')">
+<x-page :title="__('categories.title')" panel>
     <x-slot:actions>
         <a class="btn btn-primary" href="{{ route('admin.categories.create') }}">{{ __('categories.create') }}</a>
     </x-slot>

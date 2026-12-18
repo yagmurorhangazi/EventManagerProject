@@ -1,6 +1,6 @@
 @use('App\Enums\UserRole')
 
-<x-page :title="$user->name">
+<x-page :title="$user->name" panel>
     <div class="form-panel">
         <x-card :title="__('users.role_title')" class="mb-4">
             <p class="text-secondary">{{ $user->email }}</p>

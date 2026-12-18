@@ -1,4 +1,4 @@
-@props(['title' => null, 'head' => null])
+@props(['title' => null, 'head' => null, 'panel' => false])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -10,15 +10,29 @@
     {{ $head }}
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
-<body class="app-shell">
+<body @class(['app-shell', 'panel-body' => $panel])>
     <a class="skip-link btn btn-warning visually-hidden-focusable" href="#main">{{ __('common.skip_to_content') }}</a>
 
-    <x-navbar />
+    @if ($panel)
+        <div class="panel-shell">
+            <x-panel-sidebar />
 
-    <main id="main" class="app-main">
-        {{ $slot }}
-    </main>
+            <div class="panel-workspace">
+                <x-panel-topbar :title="$title" />
 
-    <x-footer />
+                <main id="main" class="panel-main">
+                    {{ $slot }}
+                </main>
+            </div>
+        </div>
+    @else
+        <x-navbar />
+
+        <main id="main" class="app-main">
+            {{ $slot }}
+        </main>
+
+        <x-footer />
+    @endif
 </body>
 </html>

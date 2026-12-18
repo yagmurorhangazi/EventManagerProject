@@ -3,6 +3,33 @@
 return [
     'title' => 'Panel',
     'greeting' => 'Merhaba, :name',
+    'eyebrow' => 'Genel bakış',
+    'lead' => 'Etkinliklerini, katılımlarını ve yaklaşan programını tek yerden yönet.',
+
+    'stats' => [
+        'label' => 'Panel özeti',
+        'users' => 'Aktif kullanıcı',
+        'events' => 'Toplam etkinlik',
+        'registrations' => 'Aktif kayıt',
+        'categories' => 'Kategori',
+        'organized' => 'Yönettiğin etkinlik',
+        'attendees' => 'Aktif katılımcı',
+        'upcoming' => 'Yaklaşan katılım',
+        'past' => 'Tamamlanan katılım',
+        'available' => 'Keşfedilecek etkinlik',
+    ],
+
+    'organization' => 'Organizasyon',
+    'my_schedule' => 'Programım',
+    'archive' => 'Arşiv',
+    'shortcuts' => 'Kısayollar',
+    'quick_actions' => 'Hızlı işlemler',
+    'discover_title' => 'Yeni etkinlik keşfet',
+    'discover_lead' => 'Yaklaşan etkinlikleri incele',
+    'create_lead' => 'Yeni bir etkinlik planla',
+    'users_lead' => 'Hesapları ve rolleri yönet',
+    'profile_lead' => 'Hesap bilgilerini güncelle',
+    'grow' => 'Bir sonraki adım',
 
     'upcoming' => 'Kayıtlı olduğun etkinlikler',
     'upcoming_empty' => 'Yaklaşan bir etkinliğe kayıtlı değilsin.',

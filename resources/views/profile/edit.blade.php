@@ -1,4 +1,4 @@
-<x-page :title="__('profile.title')">
+<x-page :title="__('profile.title')" panel>
     @unless ($user->hasVerifiedEmail())
         <x-alert type="warning">
             <form method="POST" action="{{ route('verification.send') }}">

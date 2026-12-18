@@ -1,4 +1,4 @@
-<x-page :title="__('categories.edit')">
+<x-page :title="__('categories.edit')" panel>
     <x-card class="form-panel">
         <form method="POST" action="{{ route('admin.categories.update', $category) }}">
             @csrf

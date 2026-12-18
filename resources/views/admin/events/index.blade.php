@@ -1,6 +1,6 @@
 @use('App\Enums\EventStatus')
 
-<x-page :title="__('events.all')">
+<x-page :title="__('events.all')" panel>
     <form class="row gx-3 align-items-start mb-3" method="GET" action="{{ route('admin.events.index') }}" role="search">
         <div class="col-sm-6 col-lg-4">
             <x-form.input name="q" type="search" :label="__('events.search')" :value="request('q')" maxlength="100" />

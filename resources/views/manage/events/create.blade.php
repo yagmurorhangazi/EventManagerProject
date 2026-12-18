@@ -1,4 +1,4 @@
-<x-page :title="__('events.create')">
+<x-page :title="__('events.create')" panel>
     <x-card class="form-panel">
         <form method="POST" action="{{ route('manage.events.store') }}" enctype="multipart/form-data">
             @csrf

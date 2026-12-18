@@ -9,7 +9,6 @@ return [
         'register' => 'Üye ol',
         'logout' => 'Çıkış yap',
         'dashboard' => 'Panel',
-        'discover' => 'Etkinlikleri keşfet',
         'profile' => 'Profil',
         'admin' => 'Yönetim',
         'panel_label' => 'Panel menüsü',

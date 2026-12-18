@@ -20,7 +20,7 @@
 
     <section class="row g-3 g-xl-4 dashboard-stats" aria-label="{{ __('dashboard.stats.label') }}">
         @foreach ($dashboardStats as $stat)
-            <div class="col-sm-6 col-xl">
+            <div class="col-6 col-xl">
                 <article class="metric-card metric-card--{{ $stat['tone'] }}">
                     <div class="metric-card-icon"><i class="bi bi-{{ $stat['icon'] }}" aria-hidden="true"></i></div>
                     <div>
@@ -132,17 +132,6 @@
     @endif
 
     @can('becomeOrganizer', App\Models\User::class)
-        <section class="organizer-callout">
-            <div class="organizer-callout-icon"><i class="bi bi-stars" aria-hidden="true"></i></div>
-            <div class="organizer-callout-copy">
-                <p class="dashboard-section-kicker">{{ __('dashboard.grow') }}</p>
-                <h2>{{ __('dashboard.become_organizer_title') }}</h2>
-                <p>{{ __('dashboard.become_organizer_lead') }}</p>
-            </div>
-            <form method="POST" action="{{ route('become-organizer') }}">
-                @csrf
-                <button class="btn btn-light" type="submit">{{ __('dashboard.become_organizer') }}</button>
-            </form>
-        </section>
+        <x-organizer-callout :kicker="__('dashboard.grow')" :lead="__('dashboard.become_organizer_lead')" />
     @endcan
 </x-page>

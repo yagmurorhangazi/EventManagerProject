@@ -16,11 +16,13 @@
         </div>
     </div>
 
-    <div class="d-flex align-items-center gap-2 gap-sm-3">
-        <a class="panel-topbar-action d-none d-sm-inline-flex" href="{{ route('events.index') }}">
-            <i class="bi bi-search" aria-hidden="true"></i>
-            <span>{{ __('common.nav.discover') }}</span>
-        </a>
+    <div class="d-flex align-items-center flex-shrink-0 gap-2 gap-sm-3">
+        @unless (request()->routeIs('events.index'))
+            <a class="panel-topbar-action" href="{{ route('events.index') }}">
+                <i class="bi bi-calendar2-event" aria-hidden="true"></i>
+                {{ __('events.title') }}
+            </a>
+        @endunless
         <div class="dropdown">
             <button class="panel-account-button" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="panel-avatar panel-avatar--small" aria-hidden="true">{{ $initial }}</span>

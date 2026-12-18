@@ -1,0 +1,169 @@
+// Ana sayfa.
+@use 'bootstrap/scss/bootstrap' as bs;
+
+.hero {
+    padding-block: 3rem 6.5rem;
+    color: bs.$white;
+    background:
+        radial-gradient(circle at 80% 15%, rgba(99, 102, 241, 0.46), transparent 45%),
+        radial-gradient(circle at 5% 110%, rgba(79, 70, 229, 0.3), transparent 42%),
+        bs.$dark;
+
+    @include bs.media-breakpoint-up(lg) {
+        padding-block: 5rem 8rem;
+    }
+
+    &__title {
+        max-width: 14ch;
+        font-size: clamp(2.35rem, 5.2vw, 3.9rem);
+        font-weight: 760;
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+        text-wrap: balance;
+    }
+
+    &__lead {
+        max-width: 44ch;
+        margin-block: 1.25rem 2rem;
+        color: rgba(bs.$white, 0.78);
+        font-size: 1.15rem;
+    }
+
+    &__search {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        max-width: 34rem;
+        padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+        color: bs.$secondary;
+        background: bs.$white;
+        border-radius: bs.$border-radius-lg;
+        box-shadow: 0 18px 45px rgba(2, 6, 23, 0.35);
+
+        &:focus-within {
+            outline: 3px solid rgba(165, 180, 252, 0.75);
+            outline-offset: 2px;
+        }
+
+        .form-control {
+            min-width: 0;
+            padding-inline: 0.25rem;
+            border: 0;
+            box-shadow: none;
+        }
+
+        .btn {
+            padding: 0.7rem 1.4rem;
+        }
+    }
+
+    &__next-label {
+        margin-bottom: 0.85rem;
+        color: #c7d2fe;
+        font-weight: 650;
+    }
+
+    // Arkadaki iki eğik yüzey, kartı üst üste duran biletler gibi gösterir.
+    &__next {
+        position: relative;
+        max-width: 27rem;
+        margin-left: auto;
+
+        @include bs.media-breakpoint-down(md) {
+            margin-right: auto;
+        }
+
+        .event-card {
+            position: relative;
+            border: 0;
+            border-radius: bs.$border-radius-lg;
+            box-shadow: 0 30px 60px rgba(2, 6, 23, 0.45);
+        }
+
+        &::before,
+        &::after {
+            position: absolute;
+            inset: 0;
+            background: rgba(165, 180, 252, 0.22);
+            border-radius: bs.$border-radius-lg;
+            content: '';
+            transform: rotate(4deg);
+        }
+
+        &::after {
+            background: rgba(165, 180, 252, 0.14);
+            transform: rotate(-3deg);
+        }
+
+        // ::after DOM'da karttan sonra gelir; kart her iki yüzeyin de üstünde kalmalı.
+        .event-card {
+            z-index: 1;
+        }
+    }
+}
+
+// Koyu alanın alt kenarına biner, böylece iki bölüm birbirine bağlanır.
+.category-tiles {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.75rem;
+    margin: -3.5rem 0 3.5rem;
+    padding: 0;
+    list-style: none;
+
+    @include bs.media-breakpoint-between(md, xl) {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.category-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 0.85rem;
+    color: bs.$body-color;
+    background: bs.$white;
+    border: 1px solid bs.$border-color;
+    border-radius: bs.$border-radius-lg;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+        color: bs.$body-color;
+        border-color: var(--category-from);
+        text-decoration: none;
+        transform: translateY(-3px);
+    }
+
+    &__icon {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        color: bs.$white;
+        font-size: 1.25rem;
+        background: linear-gradient(135deg, var(--category-from), var(--category-to));
+        border-radius: 0.8rem;
+    }
+
+    strong,
+    small {
+        display: block;
+        line-height: 1.3;
+    }
+
+    small {
+        color: bs.$secondary;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .category-tile {
+        transition: none;
+    }
+}

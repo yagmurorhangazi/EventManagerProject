@@ -1,0 +1,395 @@
+// Herkese açık gezinme ve etkinlik keşif sayfası.
+.public-navbar {
+    position: sticky;
+    z-index: 1030;
+    top: 0;
+    min-height: 4.75rem;
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid var(--brand-border);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 28px rgba(15, 23, 42, 0.025);
+    backdrop-filter: blur(14px);
+
+    .navbar-brand {
+        gap: 0.7rem;
+        color: #172033;
+        font-size: 1.05rem;
+        font-weight: 760;
+
+        &:hover {
+            color: #172033;
+            text-decoration: none;
+        }
+    }
+
+    .navbar-toggler {
+        width: 2.65rem;
+        height: 2.65rem;
+        padding: 0.45rem;
+        background: #f7f8fb;
+        border-color: #e1e6ee;
+        border-radius: 0.75rem;
+        box-shadow: none;
+    }
+}
+
+.public-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    color: #fff;
+    font-size: 1.05rem;
+    background: linear-gradient(135deg, #6366f1, var(--brand-primary));
+    border-radius: 0.72rem;
+    box-shadow: 0 7px 18px rgba(79, 70, 229, 0.22);
+}
+
+.navbar.public-navbar .public-navbar-nav .nav-link {
+    padding: 0.56rem 0.78rem;
+    color: #596579;
+    font-size: 0.9rem;
+    font-weight: 650;
+    border-radius: 0.65rem;
+
+    &:hover {
+        color: var(--brand-primary);
+        background: #f7f7fc;
+        text-decoration: none;
+    }
+
+    &.active {
+        color: var(--brand-primary-strong);
+        background: #eeedff;
+    }
+}
+
+.public-navbar-cta {
+    min-height: 2.55rem;
+    padding-inline: 1rem;
+}
+
+.public-account-button {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.8rem;
+    margin-left: 0.25rem;
+    padding: 0.3rem 0.5rem;
+    color: #273247;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+
+    &:hover,
+    &:focus-visible,
+    &[aria-expanded='true'] {
+        background: #f7f8fb;
+        border-color: #e5e9f0;
+    }
+
+    > i {
+        color: #94a3b8;
+        font-size: 0.7rem;
+    }
+}
+
+.public-account-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    flex: 0 0 2.15rem;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 750;
+    background: linear-gradient(135deg, #6366f1, var(--brand-primary));
+    border-radius: 0.68rem;
+}
+
+.public-account-copy {
+    display: block;
+    max-width: 9rem;
+    text-align: left;
+
+    strong,
+    small {
+        display: block;
+        overflow: hidden;
+        line-height: 1.15;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    strong {
+        font-size: 0.79rem;
+        font-weight: 700;
+    }
+
+    small {
+        margin-top: 0.2rem;
+        color: #94a3b8;
+        font-size: 0.66rem;
+    }
+}
+
+.public-account-menu {
+    min-width: 13.5rem;
+    margin-top: 0.55rem !important;
+    padding: 0.5rem;
+    border-color: #e2e7ee;
+    border-radius: 0.85rem;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.14);
+
+    .dropdown-item {
+        padding: 0.58rem 0.68rem;
+        font-size: 0.86rem;
+        font-weight: 550;
+        border-radius: 0.5rem;
+    }
+}
+
+.event-browser-shell {
+    margin-top: 0.25rem;
+}
+
+.event-filter-panel {
+    margin-bottom: 2.25rem;
+    padding: 1.35rem;
+    background:
+        radial-gradient(circle at 98% 0%, rgba(79, 70, 229, 0.055), transparent 24%),
+        #fff;
+    border: 1px solid #e3e7ef;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.025), 0 12px 34px rgba(15, 23, 42, 0.04);
+
+    .form-label {
+        margin-bottom: 0.45rem;
+        color: #526074;
+        font-size: 0.75rem;
+        font-weight: 700 !important;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 3rem;
+        color: #273247;
+        font-size: 0.9rem;
+        background-color: #fbfcfe;
+        border-color: #dce2ea;
+        border-radius: 0.72rem;
+    }
+
+    .mb-3 {
+        margin-bottom: 0 !important;
+    }
+}
+
+.event-filter-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #edf0f4;
+
+    h2 {
+        margin: 0;
+        color: #202b3f;
+        font-size: 0.98rem;
+        font-weight: 720;
+        letter-spacing: -0.015em;
+    }
+
+    p {
+        margin: 0.2rem 0 0;
+        color: #8591a2;
+        font-size: 0.76rem;
+    }
+}
+
+.event-filter-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.65rem;
+    height: 2.65rem;
+    flex: 0 0 2.65rem;
+    color: var(--brand-primary);
+    font-size: 1.05rem;
+    background: #eeedff;
+    border-radius: 0.75rem;
+}
+
+.event-clear-filters {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #6f7b8d;
+    font-size: 0.76rem;
+    font-weight: 650;
+
+    &:hover {
+        color: var(--brand-primary);
+        text-decoration: none;
+    }
+}
+
+.event-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.3rem;
+    padding-top: 1rem;
+    border-top: 1px solid #edf0f4;
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        min-height: 2.75rem;
+        padding-inline: 1.15rem;
+    }
+}
+
+.event-results-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+
+    h2 {
+        margin: 0;
+        color: #1f2a3d;
+        font-size: 1.2rem;
+        font-weight: 740;
+        letter-spacing: -0.025em;
+    }
+
+    > p {
+        margin: 0;
+        color: #7c8899;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+}
+
+.event-grid .event-card {
+    overflow: hidden;
+    background: #fff;
+    border-color: #e3e7ee;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.025), 0 10px 30px rgba(15, 23, 42, 0.045);
+
+    .card-body {
+        padding: 1.15rem 1.2rem 1.2rem;
+    }
+
+    .card-body > p:first-child {
+        margin-bottom: 0.45rem !important;
+        color: var(--brand-primary) !important;
+        font-size: 0.7rem !important;
+        font-weight: 720 !important;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    h3 {
+        margin-bottom: 0.9rem !important;
+        font-size: 1.04rem;
+        font-weight: 720;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+
+        a {
+            color: #202b3f !important;
+        }
+    }
+}
+
+.event-grid .event-cover {
+    aspect-ratio: 16 / 7.5;
+}
+
+.event-grid .event-card__facts {
+    gap: 0.45rem;
+    margin-bottom: 0.9rem;
+    color: #778396;
+    font-size: 0.79rem;
+
+    li {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+    }
+
+    .bi {
+        width: 1rem;
+        flex: 0 0 1rem;
+        color: #9ba6b5;
+    }
+}
+
+.event-grid .event-card__seats {
+    margin-inline: -1.2rem;
+    margin-bottom: -1.2rem;
+    padding: 0.78rem 1.2rem;
+    font-size: 0.75rem;
+    background: #fafbfc;
+    border-top-color: #edf0f4;
+}
+
+@media (max-width: 991.98px) {
+    .public-navbar .navbar-collapse {
+        margin-top: 0.85rem;
+        padding: 0.75rem;
+        background: #fff;
+        border: 1px solid #e5e9f0;
+        border-radius: 0.9rem;
+        box-shadow: 0 16px 35px rgba(15, 23, 42, 0.1);
+    }
+
+    .public-account-button {
+        width: 100%;
+        margin: 0.35rem 0 0;
+        padding: 0.45rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .event-filter-panel {
+        margin-bottom: 1.75rem;
+        padding: 1rem;
+    }
+
+    .event-filter-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .event-filter-heading p {
+        display: none;
+    }
+
+    .event-clear-filters {
+        align-self: flex-end;
+        margin-top: -0.35rem;
+    }
+
+    .event-filter-actions .btn {
+        width: 100%;
+    }
+
+    .event-results-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .event-grid .event-cover {
+        aspect-ratio: 16 / 6.5;
+    }
+}

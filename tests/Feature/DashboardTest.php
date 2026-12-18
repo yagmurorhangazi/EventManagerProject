@@ -80,3 +80,13 @@ it('does not show the organizer section to attendees', function () {
         ->assertDontSee(__('dashboard.organized'))
         ->assertDontSee(route('manage.events.create'));
 });
+
+it('offers a button to the events on every panel page except the event list itself', function () {
+    $this->actingAs(User::factory()->organizer()->create());
+
+    foreach (['dashboard', 'manage.events.index', 'profile.edit'] as $page) {
+        $this->get(route($page))->assertSeeInOrder(['panel-topbar-action', route('events.index'), __('events.title')]);
+    }
+
+    $this->get(route('events.index'))->assertOk()->assertDontSee('panel-topbar-action');
+});

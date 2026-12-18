@@ -9,7 +9,7 @@
                 @foreach (UserRole::availableAtSignup() as $role)
                     <div class="col-sm-6">
                         <input class="btn-check" type="radio" name="role" id="role-{{ $role->value }}" value="{{ $role->value }}"
-                               @checked(old('role', UserRole::Attendee->value) === $role->value) required>
+                               @checked(old('role', request('role', UserRole::Attendee->value)) === $role->value) required>
                         <label class="btn btn-outline-primary w-100 h-100 p-3 text-start" for="role-{{ $role->value }}">
                             <span class="d-block fw-bold">{{ $role->label() }}</span>
                             <span class="d-block small">{{ __("auth.register.role_help.{$role->value}") }}</span>

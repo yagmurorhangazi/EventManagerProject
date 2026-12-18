@@ -37,10 +37,10 @@ it('describes the event in link previews', function () {
         ->assertSee('<meta property="og:description" content="İlk satır. İkinci satır.">', escape: false);
 });
 
-it('gives every category one of the five cover colors', function () {
+it('gives every category one of the six cover colors', function () {
     $event = Event::factory()->for(Category::factory()->state(['id' => 7]))->create();
 
-    $this->get(route('events.show', $event))->assertSee('event-cover--2');
+    $this->get(route('events.show', $event))->assertSee('category-color--1');
 });
 
 it('hides drafts from everyone but their managers', function () {

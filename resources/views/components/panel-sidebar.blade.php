@@ -25,8 +25,8 @@
                 <span>{{ __('common.nav.dashboard') }}</span>
             </a>
             <a @class(['panel-nav-link', 'active' => request()->routeIs('events.*')]) href="{{ route('events.index') }}" @if(request()->routeIs('events.*')) aria-current="page" @endif>
-                <i class="bi bi-compass" aria-hidden="true"></i>
-                <span>{{ __('common.nav.discover') }}</span>
+                <i class="bi bi-calendar2-event" aria-hidden="true"></i>
+                <span>{{ __('events.title') }}</span>
             </a>
 
             @can('create', App\Models\Event::class)

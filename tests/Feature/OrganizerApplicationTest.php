@@ -18,13 +18,19 @@ it('lets an attendee apply and shows the pending state', function () {
         ->assertDontSee(__('organizer_applications.apply_submit'));
 });
 
-it('asks for a meaningful motivation', function (string $motivation) {
+it('asks for a meaningful motivation', function (array $data) {
     $this->actingAs(User::factory()->create())
-        ->post(route('organizer-application.store'), ['motivation' => $motivation])
+        ->post(route('organizer-application.store'), $data)
         ->assertSessionHasErrors('motivation');
 
     expect(OrganizerApplication::count())->toBe(0);
-})->with(['empty' => '', 'too short' => 'Lütfen', 'too long' => str_repeat('a', 1001)]);
+})->with([
+    'missing' => [[]],
+    'empty' => [['motivation' => '']],
+    'too short' => [['motivation' => 'Lütfen']],
+    'too long' => [['motivation' => str_repeat('a', 1001)]],
+    'a list' => [['motivation' => array_fill(0, 30, 'a')]],
+]);
 
 it('explains that a second application is not possible while one is pending', function () {
     $application = OrganizerApplication::factory()->create();
@@ -83,6 +89,25 @@ describe('review', function () {
             ->assertSessionHasErrors(['review_note' => __('organizer_applications.note_required')]);
 
         expect($application->fresh()->status)->toBe(ApplicationStatus::Pending);
+    });
+
+    it('refuses an incomplete or malformed decision', function (array $data, string $field) {
+        $application = OrganizerApplication::factory()->create();
+
+        $this->put(route('admin.organizer-applications.update', $application), $data)->assertSessionHasErrors($field);
+
+        expect($application->fresh()->status)->toBe(ApplicationStatus::Pending);
+    })->with([
+        'no decision' => [[], 'status'],
+        'note too long' => [['status' => 'rejected', 'review_note' => str_repeat('a', 501)], 'review_note'],
+        'array as note' => [['status' => 'rejected', 'review_note' => ['a']], 'review_note'],
+    ]);
+
+    it('does not need a note to approve', function () {
+        $this->put(route('admin.organizer-applications.update', OrganizerApplication::factory()->create()), [
+            'status' => ApplicationStatus::Approved->value,
+            'review_note' => '',
+        ])->assertSessionHasNoErrors();
     });
 
     it('explains that an application was already reviewed', function () {

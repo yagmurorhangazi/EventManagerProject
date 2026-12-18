@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Notification;
 
 function registrationData(array $overrides = []): array
@@ -43,7 +44,10 @@ it('rejects invalid registration data', function (array $overrides, string $fiel
     $this->assertGuest();
     expect(User::count())->toBe(1);
 })->with([
-    'missing name' => [['name' => ''], 'name'],
+    'empty name' => [['name' => ''], 'name'],
+    'name too long' => [['name' => str_repeat('a', 256)], 'name'],
+    'array as name' => [['name' => ['a']], 'name'],
+    'email too long' => [['email' => str_repeat('a', 250).'@example.com'], 'email'],
     'malformed email' => [['email' => 'gecersiz'], 'email'],
     'email already taken' => [['email' => 'kayitli@example.com'], 'email'],
     'email taken in another case' => [['email' => 'KAYITLI@example.com'], 'email'],
@@ -51,6 +55,12 @@ it('rejects invalid registration data', function (array $overrides, string $fiel
     'password without a number' => [['password' => 'sadeceharf', 'password_confirmation' => 'sadeceharf'], 'password'],
     'confirmation mismatch' => [['password_confirmation' => 'baska-sifre-1'], 'password'],
 ]);
+
+it('requires every field', function (string $field) {
+    $this->post(route('register.store'), Arr::except(registrationData(), $field))->assertSessionHasErrors($field);
+
+    $this->assertGuest();
+})->with(['name', 'email', 'password']);
 
 it('limits how many registrations one address can attempt', function () {
     foreach (range(1, 5) as $attempt) {
@@ -61,4 +71,14 @@ it('limits how many registrations one address can attempt', function () {
 
     // Sınır yalnızca form gönderimlerini kapsar, sayfayı görüntülemeyi değil.
     $this->get(route('register'))->assertOk();
+});
+
+it('counts the attempts of each address and each form separately', function () {
+    foreach (range(1, 6) as $attempt) {
+        $response = $this->post(route('register.store'), []);
+    }
+    $response->assertTooManyRequests();
+
+    $this->post(route('password.email'), [])->assertRedirect();
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])->post(route('register.store'), [])->assertRedirect();
 });

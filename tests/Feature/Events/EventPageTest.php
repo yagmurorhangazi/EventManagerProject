@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Event;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -10,7 +11,15 @@ it('shows a published event to guests', function () {
     $this->get(route('events.show', $event))
         ->assertOk()
         ->assertSee(['Caz Gecesi', '20 Mayıs 2027 Perşembe, 20:00', $event->venue, $event->organizer->name])
+        ->assertSee(route('events.registration.store', $event))
+        ->assertDontSee(__('events.registered'))
         ->assertDontSee(route('manage.events.edit', $event));
+});
+
+it('gives every category one of the five cover colors', function () {
+    $event = Event::factory()->for(Category::factory()->state(['id' => 7]))->create();
+
+    $this->get(route('events.show', $event))->assertSee('event-cover--2');
 });
 
 it('hides drafts from everyone but their managers', function () {

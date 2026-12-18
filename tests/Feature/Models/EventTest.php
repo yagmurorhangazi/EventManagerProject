@@ -101,3 +101,9 @@ it('rounds the occupancy down so that only a full event reads 100%', function (i
 
     expect($event->occupancyPercentage())->toBe($percentage);
 })->with([[0, 0], [1, 0], [100, 50], [199, 99], [200, 100]]);
+
+it('never shows a negative number of free seats', function () {
+    $event = Event::factory()->make(['capacity' => 2])->setAttribute('active_registrations_count', 3);
+
+    expect($event->remainingSeats())->toBe(0)->and($event->isFull())->toBeTrue();
+});

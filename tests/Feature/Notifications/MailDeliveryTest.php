@@ -59,12 +59,22 @@ it('sends nothing when the registration is rolled back', function () {
     expect($user->isRegisteredFor($event))->toBeFalse()->and(deliveredMails())->toBeEmpty();
 });
 
-it('tries again later when the mail server is down', function () {
+it('tries again after one and ten minutes when the mail server is down, then gives up', function () {
+    $this->freezeSecond();
     config(['queue.default' => 'database', 'mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
     app(RegisterForEventAction::class)->execute(Event::factory()->create(), User::factory()->create());
 
+    foreach ([60, 600] as $attempt => $delay) {
+        runQueueWorkerOnce();
+
+        expect(DB::table('jobs')->sole())
+            ->attempts->toBe($attempt + 1)
+            ->available_at->toBe(now()->timestamp + $delay);
+
+        $this->travel($delay)->seconds();
+    }
+
     runQueueWorkerOnce();
 
-    expect(DB::table('failed_jobs')->count())->toBe(0)
-        ->and(DB::table('jobs')->sole())->attempts->toBe(1)->available_at->toBeGreaterThan(now()->timestamp);
+    expect(DB::table('jobs')->count())->toBe(0)->and(DB::table('failed_jobs')->count())->toBe(1);
 });

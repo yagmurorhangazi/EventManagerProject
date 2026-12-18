@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -79,17 +80,38 @@ it('rejects invalid event data', function (array $overrides, string $field) {
 })->with([
     'no title' => [['title' => ''], 'title'],
     'title too long' => [['title' => str_repeat('a', 151)], 'title'],
+    'description too long' => [['description' => str_repeat('a', 5001)], 'description'],
+    'venue too long' => [['venue' => str_repeat('a', 151)], 'venue'],
+    'address too long' => [['address' => str_repeat('a', 501)], 'address'],
     'unknown category' => [['category_id' => 999], 'category_id'],
     'deleted category' => [fn () => ['category_id' => tap(Category::factory()->create())->delete()->id], 'category_id'],
     'start in the past' => [fn () => ['starts_at' => now()->subHour()->format('Y-m-d\TH:i')], 'starts_at'],
     'end before start' => [fn () => ['ends_at' => now()->addDay()->format('Y-m-d\TH:i')], 'ends_at'],
+    'start without a time' => [['starts_at' => '2099-01-01'], 'starts_at'],
+    'end without a time' => [['ends_at' => '2099-01-01'], 'ends_at'],
     'zero capacity' => [['capacity' => 0], 'capacity'],
+    'absurd capacity' => [['capacity' => 100_001], 'capacity'],
     'created as cancelled' => [['status' => EventStatus::Cancelled->value], 'status'],
     'unknown status' => [['status' => 'live'], 'status'],
     'svg disguised as jpg' => [fn () => ['cover_image' => realUpload('a.jpg', '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>')], 'cover_image'],
     'php file disguised as jpg' => [fn () => ['cover_image' => realUpload('a.jpg', '<?php echo 1;')], 'cover_image'],
+    'gif cover' => [fn () => ['cover_image' => UploadedFile::fake()->image('a.gif')], 'cover_image'],
     'cover too large' => [fn () => ['cover_image' => UploadedFile::fake()->image('a.jpg')->size(2049)], 'cover_image'],
 ]);
+
+it('requires every field of the form', function (string $field) {
+    $this->actingAs($this->organizer)
+        ->post(route('manage.events.store'), Arr::except(eventForm(), $field))
+        ->assertSessionHasErrors($field);
+})->with(['title', 'category_id', 'description', 'venue', 'address', 'starts_at', 'ends_at', 'capacity', 'status']);
+
+it('answers a list in place of a single value with an error message, not a crash', function (string $field) {
+    $form = eventForm();
+
+    $this->actingAs($this->organizer)
+        ->post(route('manage.events.store'), [...$form, $field => [$form[$field]]])
+        ->assertSessionHasErrors($field);
+})->with(['title', 'category_id', 'description', 'venue', 'address']);
 
 it('updates an event without changing its address', function () {
     $event = Event::factory()->for($this->organizer, 'organizer')->create(['slug' => 'eski-adres']);
@@ -188,3 +210,23 @@ it('lets admins see, edit and cancel every event', function () {
 
     $this->patch(route('manage.events.cancel', $event))->assertSessionHas('status', 'event-cancelled');
 });
+
+it('filters the list of all events by status and title separately', function () {
+    Event::factory()->draft()->create(['title' => 'Bahar Şenliği']);
+    Event::factory()->create(['title' => 'Kış Konseri']);
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->get(route('admin.events.index', ['status' => 'draft']))->assertSee('Bahar Şenliği')->assertDontSee('Kış Konseri');
+    $this->get(route('admin.events.index', ['q' => 'konser']))->assertSee('Kış Konseri')->assertDontSee('Bahar Şenliği');
+    $this->get('/admin/events?q=&status=')->assertOk()->assertSee(['Bahar Şenliği', 'Kış Konseri']);
+});
+
+it('refuses invalid filters on the list of all events', function (array $query, string $field) {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.events.index', $query))
+        ->assertSessionHasErrors($field);
+})->with([
+    'unknown status' => [['status' => 'live'], 'status'],
+    'array as search' => [['q' => ['a']], 'q'],
+    'search too long' => [['q' => str_repeat('a', 101)], 'q'],
+]);

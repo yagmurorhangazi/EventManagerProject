@@ -17,3 +17,7 @@ it('only allows moving forward through the event lifecycle', function (EventStat
 it('has a Turkish label for every enum case', function (UserRole|EventStatus|ApplicationStatus $case) {
     expect($case->label())->not->toStartWith('enums.');
 })->with([...UserRole::cases(), ...EventStatus::cases(), ...ApplicationStatus::cases()]);
+
+it('offers the cases as options for a select box', function () {
+    expect(EventStatus::options())->toBe(['draft' => 'Taslak', 'published' => 'Yayında', 'cancelled' => 'İptal edildi']);
+});

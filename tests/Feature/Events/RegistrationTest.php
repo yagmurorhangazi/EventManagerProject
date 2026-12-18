@@ -87,9 +87,11 @@ it('requires a verified email address', function () {
 });
 
 it('does not reveal drafts', function () {
-    $this->actingAs(User::factory()->create())
-        ->post(route('events.registration.store', Event::factory()->draft()->create()))
-        ->assertNotFound();
+    $draft = Event::factory()->draft()->create();
+    $this->actingAs(User::factory()->create());
+
+    $this->post(route('events.registration.store', $draft))->assertNotFound();
+    $this->delete(route('events.registration.destroy', $draft))->assertNotFound();
 });
 
 it('only cancels the registration of the current user', function () {

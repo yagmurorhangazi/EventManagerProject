@@ -72,3 +72,13 @@ it('requires the current password to change it', function () {
 
     expect(Hash::check('password', $user->fresh()->password))->toBeTrue();
 });
+
+it('refuses a password change without a usable current password', function (array $data) {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->put(route('user-password.update'), [...$data, 'password' => 'yeni-sifre-1', 'password_confirmation' => 'yeni-sifre-1'])
+        ->assertSessionHasErrorsIn('updatePassword', 'current_password');
+
+    expect(Hash::check('password', $user->fresh()->password))->toBeTrue();
+})->with(['missing' => [[]], 'a list' => [['current_password' => ['password']]]]);

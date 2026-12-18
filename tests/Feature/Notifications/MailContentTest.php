@@ -33,7 +33,10 @@ it('confirms a registration with everything needed to get there', function () {
 });
 
 it('confirms the cancellation of a registration', function () {
-    expect(renderedMail(new RegistrationCancelledNotification($this->event)))
+    $notification = new RegistrationCancelledNotification($this->event);
+
+    expect($notification->toMail(User::factory()->make())->subject)->toBe('Kaydın iptal edildi: Caz Gecesi')
+        ->and(renderedMail($notification))
         ->toContain('Caz Gecesi', __('notifications.registration_cancelled.outro'), route('events.show', $this->event));
 });
 

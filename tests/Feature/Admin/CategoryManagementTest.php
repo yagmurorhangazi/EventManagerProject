@@ -23,13 +23,32 @@ it('creates a category with a slug', function () {
     expect(Category::sole())->slug->toBe('cocuk-etkinlikleri')->description->toBe('Aileler için.');
 });
 
-it('rejects invalid names', function (string $name) {
+it('rejects invalid data', function (array $data, string $field) {
     Category::factory()->create(['name' => 'Müzik']);
 
-    $this->post(route('admin.categories.store'), ['name' => $name])->assertSessionHasErrors('name');
+    $this->post(route('admin.categories.store'), $data)->assertSessionHasErrors($field);
 
     expect(Category::count())->toBe(1);
-})->with(['empty' => '', 'duplicate' => 'Müzik', 'too long' => str_repeat('a', 101)]);
+})->with([
+    'no name' => [[], 'name'],
+    'empty name' => [['name' => ''], 'name'],
+    'duplicate name' => [['name' => 'Müzik'], 'name'],
+    'name too long' => [['name' => str_repeat('a', 101)], 'name'],
+    'array as name' => [['name' => ['a']], 'name'],
+    'description too long' => [['name' => 'Spor', 'description' => str_repeat('a', 501)], 'description'],
+    'array as description' => [['name' => 'Spor', 'description' => ['a']], 'description'],
+]);
+
+it('names the field the way the form does', function () {
+    $this->post(route('admin.categories.store'), [])
+        ->assertSessionHasErrors(['name' => __('validation.required', ['attribute' => __('categories.name')])]);
+});
+
+it('does not need a description', function () {
+    $this->post(route('admin.categories.store'), ['name' => 'Spor', 'description' => ''])->assertSessionHasNoErrors();
+
+    expect(Category::sole()->description)->toBeNull();
+});
 
 it('lets the name of a deleted category be used again', function () {
     Category::factory()->create(['name' => 'Müzik', 'slug' => 'muzik'])->delete();

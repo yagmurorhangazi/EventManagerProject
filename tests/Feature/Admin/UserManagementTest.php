@@ -36,12 +36,19 @@ it('changes the role of a user', function () {
     expect($user->fresh()->role)->toBe(UserRole::Organizer);
 });
 
-it('rejects an unknown role', function () {
+it('rejects a missing or unknown role', function (array $data) {
     $user = User::factory()->create();
 
-    $this->put(route('admin.users.update', $user), ['role' => 'superuser'])->assertSessionHasErrors('role');
+    $this->put(route('admin.users.update', $user), $data)->assertSessionHasErrors('role');
 
     expect($user->fresh()->role)->toBe(UserRole::Attendee);
+})->with(['missing' => [[]], 'unknown' => [['role' => 'superuser']]]);
+
+it('accepts an empty search but not a malformed one', function () {
+    $this->get('/admin/users?q=')->assertOk()->assertSee($this->admin->email);
+
+    $this->get(route('admin.users.index', ['q' => ['a']]))->assertSessionHasErrors('q');
+    $this->get(route('admin.users.index', ['q' => str_repeat('a', 101)]))->assertSessionHasErrors('q');
 });
 
 it('does not let admins change or delete their own account', function () {

@@ -28,7 +28,7 @@ it('combines search, category and date filters', function () {
     Event::factory()->for($music)->startingAt($at('2027-03-10 20:00'))->create(['title' => 'Caz Gecesi']);
     Event::factory()->for($music)->startingAt($at('2027-04-10 20:00'))->create(['title' => 'Caz Festivali']);
     Event::factory()->for($music)->startingAt($at('2027-03-11 20:00'))->create(['title' => 'Rock Gecesi']);
-    Event::factory()->startingAt($at('2027-03-12 20:00'))->create(['title' => 'Caz Tarihi Semineri']);
+    Event::factory()->startingAt($at('2027-03-10 14:00'))->create(['title' => 'Caz Tarihi Semineri']);
 
     $this->get(route('events.index', ['q' => 'caz', 'category' => 'muzik', 'from' => '2027-03-10', 'to' => '2027-03-10']))
         ->assertOk()
@@ -55,7 +55,11 @@ it('returns to the plain list when a filter is invalid', function (array $query,
 })->with([
     'reversed dates' => [['from' => '2027-03-10', 'to' => '2027-03-01'], 'to'],
     'malformed date' => [['from' => 'yarın'], 'from'],
+    'end date with a time' => [['from' => '2027-03-10', 'to' => '2027-03-11 20:00'], 'to'],
     'array as search' => [['q' => ['a']], 'q'],
+    'search too long' => [['q' => str_repeat('a', 101)], 'q'],
+    'array as category' => [['category' => ['a']], 'category'],
+    'category too long' => [['category' => str_repeat('a', 101)], 'category'],
 ]);
 
 it('paginates and keeps the filters in the links', function () {

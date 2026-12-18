@@ -2,6 +2,7 @@
 
 use App\Contracts\ImageStorage;
 use App\Services\PublicDiskImageStorage;
+use Illuminate\Contracts\Filesystem\Cloud;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -19,4 +20,12 @@ it('stores, serves and deletes images on the public disk', function () {
 
     $images->delete($path);
     Storage::disk('public')->assertMissing($path);
+});
+
+it('does not pretend that a failed upload was saved', function () {
+    $disk = Mockery::mock(Cloud::class);
+    $disk->expects('putFile')->andReturnFalse();
+
+    expect(fn () => (new PublicDiskImageStorage($disk))->store(UploadedFile::fake()->image('a.jpg'), 'event-covers'))
+        ->toThrow(RuntimeException::class);
 });

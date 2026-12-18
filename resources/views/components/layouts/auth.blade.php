@@ -9,11 +9,7 @@
 
         <x-flash />
 
-        <div class="card">
-            <div class="card-body p-4">
-                {{ $slot }}
-            </div>
-        </div>
+        <x-card>{{ $slot }}</x-card>
 
         @isset($footer)
             <p class="text-center text-secondary mt-4 mb-0">{{ $footer }}</p>

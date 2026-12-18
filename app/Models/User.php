@@ -8,6 +8,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -66,6 +68,17 @@ class User extends Authenticatable implements MustVerifyEmail
     public function organizerApplications(): HasMany
     {
         return $this->hasMany(OrganizerApplication::class);
+    }
+
+    /**
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function search(Builder $query, ?string $term): void
+    {
+        $query->when($term, fn (Builder $query, string $term) => $query->where(
+            fn (Builder $query) => $query->whereLike('name', "%{$term}%")->orWhereLike('email', "%{$term}%")
+        ));
     }
 
     public function isAdmin(): bool

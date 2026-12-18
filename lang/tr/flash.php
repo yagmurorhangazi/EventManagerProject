@@ -1,8 +1,19 @@
 <?php
 
-// Anahtarlar, Fortify'ın oturuma yazdığı durum kodlarıdır (bkz. Laravel\Fortify\Fortify).
+// Oturuma "status" olarak yazılan durum kodları. İlk üçünü Fortify yazar.
 return [
     'password-updated' => 'Şifren değiştirildi.',
     'profile-information-updated' => 'Bilgilerin kaydedildi.',
     'verification-link-sent' => 'E-posta adresine yeni bir doğrulama bağlantısı gönderdik.',
+
+    'category-created' => 'Kategori eklendi.',
+    'category-updated' => 'Kategori güncellendi.',
+    'category-deleted' => 'Kategori silindi.',
+
+    'user-role-updated' => 'Kullanıcının rolü güncellendi.',
+    'user-deleted' => 'Kullanıcı silindi.',
+    'user-restored' => 'Kullanıcı geri alındı.',
+
+    'application-submitted' => 'Başvurun alındı.',
+    'application-reviewed' => 'Başvuru değerlendirildi.',
 ];

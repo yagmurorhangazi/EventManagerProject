@@ -10,5 +10,15 @@ return [
         'logout' => 'Çıkış yap',
         'dashboard' => 'Panel',
         'profile' => 'Profil',
+        'admin' => 'Yönetim',
+    ],
+    'actions' => [
+        'label' => 'İşlemler',
+        'edit' => 'Düzenle',
+        'delete' => 'Sil',
+        'save' => 'Kaydet',
+        'cancel' => 'Vazgeç',
+        'close' => 'Kapat',
+        'search' => 'Ara',
     ],
 ];

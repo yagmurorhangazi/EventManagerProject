@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -26,5 +27,7 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands($isProduction);
 
         Date::use(CarbonImmutable::class);
+
+        Paginator::defaultView('pagination');
     }
 }

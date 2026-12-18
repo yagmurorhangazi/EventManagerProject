@@ -19,12 +19,27 @@
                     </li>
                 @else
                     <x-nav-link route="dashboard">{{ __('common.nav.dashboard') }}</x-nav-link>
+                    @can('viewAny', App\Models\User::class)
+                        <li class="nav-item dropdown">
+                            <button @class(['nav-link dropdown-toggle', 'active' => request()->routeIs('admin.*')]) type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('common.nav.admin') }}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ route('admin.organizer-applications.index') }}">{{ __('organizer_applications.title') }}</a></li>
+                                <li><a class="dropdown-item" href="{{ route('admin.users.index') }}">{{ __('users.title') }}</a></li>
+                                <li><a class="dropdown-item" href="{{ route('admin.categories.index') }}">{{ __('categories.title') }}</a></li>
+                            </ul>
+                        </li>
+                    @endcan
                     <li class="nav-item dropdown">
                         <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             {{ auth()->user()->name }}
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="{{ route('profile.edit') }}">{{ __('common.nav.profile') }}</a></li>
+                            @can('create', App\Models\OrganizerApplication::class)
+                                <li><a class="dropdown-item" href="{{ route('organizer-application.create') }}">{{ __('organizer_applications.apply_title') }}</a></li>
+                            @endcan
                             <li>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf

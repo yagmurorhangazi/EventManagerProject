@@ -165,5 +165,11 @@ return [
         'password' => 'Şifre',
         'current_password' => 'Mevcut şifre',
         'password_confirmation' => 'Şifre tekrarı',
+        'description' => 'Açıklama',
+        'role' => 'Rol',
+        'motivation' => 'Başvuru metni',
+        'review_note' => 'Değerlendirme notu',
+        'status' => 'Durum',
+        'q' => 'Arama',
     ],
 ];

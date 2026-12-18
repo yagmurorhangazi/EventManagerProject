@@ -64,4 +64,15 @@ class OrganizerApplication extends Model
     {
         $query->where('status', ApplicationStatus::Pending);
     }
+
+    /**
+     * Admin listesinde karar bekleyenler üstte durur.
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function pendingFirst(Builder $query): void
+    {
+        $query->orderByRaw('case when status = ? then 0 else 1 end', [ApplicationStatus::Pending->value]);
+    }
 }

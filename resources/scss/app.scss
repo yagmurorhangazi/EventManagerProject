@@ -12,6 +12,12 @@
     $card-bg: #fff,
     $card-border-color: #d7dfe0,
     $input-bg: #fff,
+    $modal-content-bg: #fff,
+    $dropdown-bg: #fff,
+    $pagination-bg: #fff,
+    $table-bg: transparent,
+    $table-cell-padding-x: 1rem,
+    $table-cell-padding-y: 0.75rem,
     $input-border-color: #b4c1c4,
     $font-family-sans-serif: ('Figtree Variable', system-ui, sans-serif),
     $headings-font-weight: 700,
@@ -68,4 +74,19 @@
 // Giriş, üye kaydı ve şifre ekranları.
 .auth-panel {
     max-width: 30rem;
+}
+
+// Tek sütunlu yönetim formları okunur genişlikte kalsın.
+.form-panel {
+    max-width: 42rem;
+}
+
+// Kullanıcının yazdığı satır sonlarını HTML'e izin vermeden korur.
+.preserve-lines {
+    white-space: pre-line;
+}
+
+// Kartın kendi kenarlığı varken son satırın çizgisi çift görünmesin.
+.card .table > tbody > tr:last-child > * {
+    border-bottom: 0;
 }

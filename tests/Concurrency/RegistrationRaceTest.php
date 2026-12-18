@@ -55,7 +55,7 @@ function registrationAttempt(int $eventId, int $userId, float $startAt): Closure
  */
 function registerAtTheSameTime(Event $event, array $userIds): array
 {
-    $startAt = microtime(true) + 3; // Tüm süreçler açılıp aynı anda başlasın.
+    $startAt = microtime(true) + 5; // CI gibi yavaş makinelerde de tüm süreçler açılıp aynı anda başlasın.
 
     return array_count_values(Concurrency::driver('process')->run(
         array_map(fn (int $userId) => registrationAttempt($event->id, $userId, $startAt), $userIds),

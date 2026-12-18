@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Yalnızca kodu okur: depoya yazamaz, gizli anahtar kullanmaz.
+permissions:
+  contents: read
+
+# Aynı dala yeni commit gelince eski çalışma durur.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Pint ve Larastan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer lint
+      - run: composer analyse -- --no-progress
+
+  tests:
+    name: Testler (${{ matrix.connection }}, PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.4'
+            connection: sqlite
+            database: ':memory:'
+            command: vendor/bin/pest
+          - php: '8.5'
+            connection: sqlite
+            database: ':memory:'
+            command: composer coverage
+          # Eşzamanlılık testi yalnızca MySQL'de çalışır; atlanırsa bu satır hata verir.
+          - php: '8.5'
+            connection: mysql
+            database: event_manager_test
+            command: vendor/bin/pest --fail-on-skipped
+    services:
+      # SQLite satırlarında boşta bekler; ayrı bir iş tanımlayıp adımları tekrarlamaktan ucuzdur.
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: event_manager_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --host=127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DB_CONNECTION: ${{ matrix.connection }}
+      DB_DATABASE: ${{ matrix.database }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, pdo_mysql, pdo_sqlite
+          coverage: pcov
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: ${{ matrix.command }}
+
+  production:
+    name: Canlı ortam denemesi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Geliştirme paketleri olmadan kur
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+      - name: Ön yüzü derle
+        run: npm ci && npm run build
+      - name: Veritabanını kur
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan migrate --force
+          php artisan db:seed --force
+      - name: Config, rota, olay ve view önbelleğini oluştur
+        run: php artisan optimize
+      - name: Sayfaları aç
+        run: |
+          php artisan serve --port=8123 > /dev/null 2>&1 &
+          curl --silent --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8123/up
+          check() {
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:8123$1")
+            echo "$1 → $status (beklenen $2)"
+            test "$status" = "$2"
+          }
+          check /up 200
+          check / 200
+          check /events 200
+          check /login 200
+          check /dashboard 302
+          check /olmayan-sayfa 404

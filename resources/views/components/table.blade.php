@@ -1,4 +1,4 @@
-@props(['headings'])
+@props(['headings', 'hasActions' => true])
 
 <div class="card">
     {{-- position-relative: visually-hidden başlık kaydırma alanının dışına taşıp sayfayı genişletmesin. --}}
@@ -9,7 +9,9 @@
                     @foreach ($headings as $heading)
                         <th scope="col" class="text-secondary fw-medium">{{ $heading }}</th>
                     @endforeach
-                    <th scope="col"><span class="visually-hidden">{{ __('common.actions.label') }}</span></th>
+                    @if ($hasActions)
+                        <th scope="col"><span class="visually-hidden">{{ __('common.actions.label') }}</span></th>
+                    @endif
                 </tr>
             </thead>
             <tbody>{{ $slot }}</tbody>

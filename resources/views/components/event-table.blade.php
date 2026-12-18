@@ -1,4 +1,4 @@
-{{-- Organizatörün kendi listesi ile adminin tüm etkinlikler listesi aynı tabloyu kullanır. --}}
+{{-- Panel, organizatörün kendi listesi ve adminin tüm etkinlikler listesi aynı tabloyu kullanır. --}}
 @props(['events', 'showOrganizer' => false])
 
 <x-table :headings="array_filter([
@@ -6,7 +6,7 @@
     $showOrganizer ? __('events.organizer') : null,
     __('validation.attributes.starts_at'),
     __('validation.attributes.status'),
-    __('events.registrations'),
+    __('events.occupancy'),
 ])">
     @foreach ($events as $event)
         <tr>
@@ -19,8 +19,11 @@
             @endif
             <td class="text-nowrap">{{ $event->starts_at->isoFormat('D MMM YYYY HH:mm') }}</td>
             <td><x-status-badge :status="$event->status" /></td>
-            <td class="text-nowrap">{{ $event->active_registrations_count }} / {{ $event->capacity }}</td>
+            <td><x-occupancy :event="$event" /></td>
             <td class="text-end text-nowrap">
+                @can('viewAttendees', $event)
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ route('manage.events.attendees.index', $event) }}">{{ __('attendees.title') }}</a>
+                @endcan
                 @can('update', $event)
                     <a class="btn btn-sm btn-outline-secondary" href="{{ route('manage.events.edit', $event) }}">{{ __('common.actions.edit') }}</a>
                 @endcan

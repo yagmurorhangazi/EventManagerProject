@@ -19,7 +19,7 @@ return [
     'event-cancelled' => 'Etkinlik iptal edildi.',
     'event-deleted' => 'Etkinlik silindi.',
 
-    'registered' => 'Kaydın alındı. Görüşmek üzere!',
+    'registered' => 'Kaydın alındı. Ayrıntıları e-posta adresine gönderiyoruz.',
     'registration-cancelled' => 'Kaydın iptal edildi.',
 
     'application-submitted' => 'Başvurun alındı.',

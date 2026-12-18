@@ -85,3 +85,19 @@ it('keeps showing the organizer after their account is deleted', function () {
 
     expect($event->fresh()->organizer)->toBeInstanceOf(User::class);
 });
+
+it('is over only once its end time has passed', function () {
+    $this->freezeSecond();
+    $now = CarbonImmutable::now();
+    $running = Event::factory()->create(['starts_at' => $now->subHour(), 'ends_at' => $now->addSecond()]);
+    $over = Event::factory()->create(['starts_at' => $now->subHour(), 'ends_at' => $now]);
+
+    expect(Event::notEnded()->pluck('id')->all())->toBe([$running->id])
+        ->and(Event::ended()->pluck('id')->all())->toBe([$over->id]);
+});
+
+it('rounds the occupancy down so that only a full event reads 100%', function (int $taken, int $percentage) {
+    $event = Event::factory()->make(['capacity' => 200])->setAttribute('active_registrations_count', $taken);
+
+    expect($event->occupancyPercentage())->toBe($percentage);
+})->with([[0, 0], [1, 0], [100, 50], [199, 99], [200, 100]]);

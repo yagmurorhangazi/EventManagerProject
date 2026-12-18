@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Manage\AttendeeController;
 use App\Http\Controllers\Manage\EventController as ManageEventController;
 use App\Http\Controllers\OrganizerApplicationController;
 use App\Http\Controllers\ProfileController;
@@ -39,6 +40,8 @@ Route::middleware('auth')->group(function () {
         Route::prefix('manage')->name('manage.')->group(function () {
             Route::resource('events', ManageEventController::class)->except('show');
             Route::patch('events/{event}/cancel', [ManageEventController::class, 'cancel'])->name('events.cancel');
+            Route::get('events/{event}/attendees', [AttendeeController::class, 'index'])->name('events.attendees.index');
+            Route::get('events/{event}/attendees/export', [AttendeeController::class, 'export'])->name('events.attendees.export');
         });
 
         Route::prefix('admin')->name('admin.')->group(function () {

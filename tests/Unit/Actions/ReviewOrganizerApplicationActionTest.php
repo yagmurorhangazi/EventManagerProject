@@ -6,8 +6,11 @@ use App\Enums\UserRole;
 use App\Exceptions\ApplicationAlreadyReviewedException;
 use App\Models\OrganizerApplication;
 use App\Models\User;
+use App\Notifications\OrganizerApplicationReviewedNotification;
+use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
+    Notification::fake();
     $this->review = app(ReviewOrganizerApplicationAction::class);
     $this->admin = User::factory()->admin()->create();
 });
@@ -22,6 +25,8 @@ it('promotes the applicant when approved', function () {
         ->reviewed_by->toBe($this->admin->id)
         ->reviewed_at->not->toBeNull()
         ->and($application->user->fresh()->role)->toBe(UserRole::Organizer);
+
+    Notification::assertSentTo($application->user, OrganizerApplicationReviewedNotification::class);
 });
 
 it('leaves the role alone when rejected', function () {
@@ -50,4 +55,5 @@ it('refuses to review an application twice', function () {
         ->toThrow(ApplicationAlreadyReviewedException::class);
 
     expect($application->user->fresh()->role)->toBe(UserRole::Attendee);
+    Notification::assertNothingSent();
 });

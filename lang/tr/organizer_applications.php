@@ -19,6 +19,6 @@ return [
     'motivation_help' => 'Ne tür etkinlikler düzenlemek istediğini anlat. En az 30 karakter.',
     'apply_submit' => 'Başvuruyu gönder',
     'pending_title' => 'Başvurun inceleniyor',
-    'pending_lead' => ':date tarihinde gönderdiğin başvuru değerlendirme bekliyor.',
+    'pending_lead' => ':date tarihinde gönderdiğin başvuru değerlendirme bekliyor. Sonucu e-postayla bildireceğiz.',
     'rejected_lead' => 'Önceki başvurun onaylanmadı. Dilersen yeniden başvurabilirsin.',
 ];

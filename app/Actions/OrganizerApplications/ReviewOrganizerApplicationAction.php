@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Exceptions\ApplicationAlreadyReviewedException;
 use App\Models\OrganizerApplication;
 use App\Models\User;
+use App\Notifications\OrganizerApplicationReviewedNotification;
 use Illuminate\Support\Facades\DB;
 
 class ReviewOrganizerApplicationAction
@@ -41,6 +42,8 @@ class ReviewOrganizerApplicationAction
             if ($decision === ApplicationStatus::Approved && $application->user->isAttendee()) {
                 $this->updateUserRole->execute($application->user, UserRole::Organizer);
             }
+
+            $application->user->notify(new OrganizerApplicationReviewedNotification($application));
         });
     }
 }

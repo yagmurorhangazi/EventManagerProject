@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Manage;
 
 use App\Actions\Events\CancelEventAction;
 use App\Actions\Events\CreateEventAction;
+use App\Actions\Events\DeleteEventAction;
 use App\Actions\Events\UpdateEventAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Event\StoreEventRequest;
@@ -68,11 +69,11 @@ class EventController extends Controller
         return back()->with('status', 'event-cancelled');
     }
 
-    public function destroy(Event $event): RedirectResponse
+    public function destroy(Event $event, DeleteEventAction $deleteEvent): RedirectResponse
     {
         Gate::authorize('delete', $event);
 
-        $event->delete();
+        $deleteEvent->execute($event);
 
         return back()->with('status', 'event-deleted');
     }

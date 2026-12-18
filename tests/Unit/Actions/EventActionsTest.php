@@ -2,6 +2,7 @@
 
 use App\Actions\Events\CancelEventAction;
 use App\Actions\Events\CreateEventAction;
+use App\Actions\Events\DeleteEventAction;
 use App\Actions\Events\UpdateEventAction;
 use App\Contracts\ImageStorage;
 use App\Enums\EventStatus;
@@ -11,11 +12,14 @@ use App\Models\Category;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use App\Notifications\EventCancelledNotification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Notification;
 use Tests\Support\InMemoryImageStorage;
 
 beforeEach(function () {
+    Notification::fake();
     $this->images = new InMemoryImageStorage;
     $this->app->instance(ImageStorage::class, $this->images);
 });
@@ -107,12 +111,17 @@ describe('update', function () {
 });
 
 describe('cancel', function () {
-    it('cancels a published event', function () {
+    it('cancels a published event and tells the people who hold a seat', function () {
         $event = Event::factory()->create();
+        $attendees = Registration::factory()->count(2)->for($event)->create()->pluck('user');
+        Registration::factory()->cancelled()->for($event)->create();
+        Registration::factory()->create();
 
         app(CancelEventAction::class)->execute($event);
 
         expect($event->fresh()->status)->toBe(EventStatus::Cancelled);
+        Notification::assertSentTo($attendees, EventCancelledNotification::class);
+        Notification::assertCount(2);
     });
 
     it('refuses drafts and already cancelled events', function (string $state) {
@@ -121,4 +130,25 @@ describe('cancel', function () {
         expect(fn () => app(CancelEventAction::class)->execute($event))
             ->toThrow(InvalidEventStatusTransitionException::class);
     })->with(['draft', 'cancelled']);
+});
+
+describe('delete', function () {
+    it('tells the people who hold a seat when the event was still to come', function () {
+        $registration = Registration::factory()->create();
+
+        app(DeleteEventAction::class)->execute($registration->event);
+
+        $this->assertSoftDeleted($registration->event);
+        Notification::assertSentTo($registration->user, EventCancelledNotification::class);
+        Notification::assertCount(1);
+    });
+
+    it('stays silent about past events and events that were already cancelled', function (string $state) {
+        $event = Registration::factory()->for(Event::factory()->{$state}())->create()->event;
+
+        app(DeleteEventAction::class)->execute($event);
+
+        $this->assertSoftDeleted($event);
+        Notification::assertNothingSent();
+    })->with(['past', 'cancelled']);
 });

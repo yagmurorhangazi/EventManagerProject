@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,9 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands($isProduction);
 
         Date::use(CarbonImmutable::class);
+
+        // Etkinlik adına "[tıkla](http://...)" yazan biri, e-postalara bağlantı yerleştiremesin.
+        Markdown::withSecuredEncoding();
 
         Paginator::defaultView('pagination');
 

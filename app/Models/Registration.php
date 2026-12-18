@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property CarbonImmutable|null $cancelled_at
+ * @property CarbonImmutable $updated_at
  */
 #[Fillable(['user_id', 'cancelled_at'])]
 class Registration extends Model
@@ -51,6 +52,15 @@ class Registration extends Model
     public function isActive(): bool
     {
         return $this->cancelled_at === null;
+    }
+
+    /**
+     * Etkin bir kaydın yapıldığı an. İptalden sonra yeniden kayıt olunca aynı satır güncellendiği için
+     * created_at ilk kaydı, updated_at son kaydı gösterir.
+     */
+    public function registeredAt(): CarbonImmutable
+    {
+        return $this->updated_at;
     }
 
     /**

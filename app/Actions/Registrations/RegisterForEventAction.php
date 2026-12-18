@@ -10,6 +10,7 @@ use App\Exceptions\EventNotPublishedException;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use App\Notifications\RegistrationConfirmedNotification;
 use Illuminate\Support\Facades\DB;
 
 class RegisterForEventAction
@@ -42,6 +43,8 @@ class RegisterForEventAction
 
             // Daha önce iptal edilmiş kayıt varsa yeni satır açılmaz, aynı satır yeniden etkinleşir.
             $registration->fill(['cancelled_at' => null])->save();
+
+            $user->notify(new RegistrationConfirmedNotification($event));
 
             return $registration;
         });

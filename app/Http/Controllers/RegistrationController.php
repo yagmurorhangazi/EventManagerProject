@@ -26,6 +26,7 @@ class RegistrationController extends Controller
 
         $cancelRegistration->execute($event, $request->user());
 
-        return to_route('events.show', $event)->with('status', 'registration-cancelled');
+        // İptal hem etkinlik sayfasından hem panelden yapılabilir.
+        return back()->with('status', 'registration-cancelled');
     }
 }

@@ -34,6 +34,9 @@
 
                 @include('events._registration')
 
+                @can('viewAttendees', $event)
+                    <a class="btn btn-outline-secondary w-100 mt-3" href="{{ route('manage.events.attendees.index', $event) }}">{{ __('attendees.title') }}</a>
+                @endcan
                 @can('update', $event)
                     <a class="btn btn-outline-secondary w-100 mt-3" href="{{ route('manage.events.edit', $event) }}">{{ __('events.edit') }}</a>
                 @endcan

@@ -15,6 +15,8 @@
     $modal-content-bg: #fff,
     $dropdown-bg: #fff,
     $pagination-bg: #fff,
+    $list-group-bg: #fff,
+    $progress-height: 0.375rem,
     $table-bg: transparent,
     $table-cell-padding-x: 1rem,
     $table-cell-padding-y: 0.75rem,
@@ -188,6 +190,10 @@
         color: bs.$dark;
         background-color: bs.$warning;
     }
+}
+
+.occupancy {
+    min-width: 8rem;
 }
 
 .event-description {

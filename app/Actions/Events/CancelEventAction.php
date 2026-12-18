@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 class CancelEventAction
 {
+    public function __construct(private readonly NotifyAttendeesOfCancellationAction $notifyAttendees) {}
+
     /**
      * @throws InvalidEventStatusTransitionException
      */
@@ -22,6 +24,8 @@ class CancelEventAction
             }
 
             $event->update(['status' => EventStatus::Cancelled]);
+
+            $this->notifyAttendees->execute($event);
         });
     }
 }

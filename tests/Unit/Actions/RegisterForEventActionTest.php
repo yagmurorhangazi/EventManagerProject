@@ -8,9 +8,12 @@ use App\Exceptions\EventNotPublishedException;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use App\Notifications\RegistrationConfirmedNotification;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
+    Notification::fake();
     $this->register = new RegisterForEventAction;
     $this->user = User::factory()->create();
 });
@@ -25,6 +28,8 @@ it('registers a user for an open event', function () {
         ->user_id->toBe($this->user->id)
         ->isActive()->toBeTrue()
         ->and($this->user->isRegisteredFor($event))->toBeTrue();
+
+    Notification::assertSentToTimes($this->user, RegistrationConfirmedNotification::class, 1);
 });
 
 it('gives away the last seat but not one more', function () {
@@ -87,6 +92,8 @@ it('refuses events that have started', function () {
 
     expect(fn () => $this->register->execute($past, $this->user))->toThrow(EventAlreadyStartedException::class)
         ->and(fn () => $this->register->execute($startingNow, $this->user))->toThrow(EventAlreadyStartedException::class);
+
+    Notification::assertNothingSent();
 });
 
 it('refuses events that are not published', function (string $state) {

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -96,6 +97,16 @@ class Event extends Model
     }
 
     /**
+     * Etkin kaydı olan kişiler; silinen hesaplar gelmez.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function attendees(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'registrations')->wherePivotNull('cancelled_at');
+    }
+
+    /**
      * @param  Builder<$this>  $query
      */
     #[Scope]
@@ -111,6 +122,26 @@ class Event extends Model
     protected function upcoming(Builder $query): void
     {
         $query->where('starts_at', '>', now());
+    }
+
+    /**
+     * Süren etkinlikler de dahildir.
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function notEnded(Builder $query): void
+    {
+        $query->where('ends_at', '>', now());
+    }
+
+    /**
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function ended(Builder $query): void
+    {
+        $query->where('ends_at', '<=', now());
     }
 
     /**
@@ -158,7 +189,7 @@ class Event extends Model
         return $this->starts_at->isNowOrPast();
     }
 
-    /** Arayüz için; asıl denetim, kilit altında RegisterForEventAction'da yapılır. */
+    /** Kapasiteye bakmaz. Kayıt alınırken asıl denetimi, kilit altında RegisterForEventAction yapar. */
     public function isOpenForRegistration(): bool
     {
         return $this->status === EventStatus::Published && ! $this->hasStarted();
@@ -172,6 +203,12 @@ class Event extends Model
     public function isFull(): bool
     {
         return $this->remainingSeats() === 0;
+    }
+
+    /** Aşağı yuvarlanır: tek bir boş yer varken %100 görünmez. */
+    public function occupancyPercentage(): int
+    {
+        return intdiv($this->active_registrations_count * 100, $this->capacity);
     }
 
     public function getRouteKeyName(): string

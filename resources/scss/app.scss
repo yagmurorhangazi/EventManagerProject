@@ -572,12 +572,17 @@ $category-colors: (
     align-items: center;
     gap: 0.5rem;
     min-height: 2.6rem;
-    padding: 0.5rem 0.95rem;
+    padding: 0.5rem 0.75rem;
     color: bs.$primary;
     font-size: 0.92rem;
     font-weight: 650;
+    white-space: nowrap;
     background: #eeedff;
     border-radius: 0.7rem;
+
+    @include bs.media-breakpoint-up(sm) {
+        padding-inline: 0.95rem;
+    }
 
     &:hover,
     &:focus-visible {

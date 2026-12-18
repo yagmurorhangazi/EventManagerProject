@@ -10,16 +10,21 @@
         <button class="panel-menu-button d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#panel-sidebar" aria-controls="panel-sidebar" aria-label="{{ __('common.nav.toggle') }}">
             <i class="bi bi-list" aria-hidden="true"></i>
         </button>
-        <div class="min-w-0">
+        {{-- Telefonda yeri düğmelere kalır; başlık zaten sayfanın içinde de yazar. --}}
+        <div class="min-w-0 d-none d-sm-block">
             <p class="panel-topbar-context mb-0">{{ __('common.nav.workspace') }}</p>
             <p class="panel-topbar-title mb-0 text-truncate">{{ $title ?? config('app.name') }}</p>
         </div>
     </div>
 
     <div class="d-flex align-items-center flex-shrink-0 gap-2 gap-sm-3">
+        <a class="panel-topbar-action" href="{{ route('home') }}">
+            <i class="bi bi-house d-none d-sm-inline" aria-hidden="true"></i>
+            {{ __('common.nav.home') }}
+        </a>
         @unless (request()->routeIs('events.index'))
             <a class="panel-topbar-action" href="{{ route('events.index') }}">
-                <i class="bi bi-calendar2-event" aria-hidden="true"></i>
+                <i class="bi bi-calendar2-event d-none d-sm-inline" aria-hidden="true"></i>
                 {{ __('events.title') }}
             </a>
         @endunless

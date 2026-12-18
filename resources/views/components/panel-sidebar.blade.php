@@ -20,6 +20,10 @@
 
         <nav class="panel-navigation" aria-label="{{ __('common.nav.panel_label') }}">
             <p class="panel-nav-heading">{{ __('common.nav.general') }}</p>
+            <a class="panel-nav-link" href="{{ route('home') }}">
+                <i class="bi bi-house" aria-hidden="true"></i>
+                <span>{{ __('common.nav.home') }}</span>
+            </a>
             <a @class(['panel-nav-link', 'active' => request()->routeIs('dashboard')]) href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
                 <i class="bi bi-grid-1x2" aria-hidden="true"></i>
                 <span>{{ __('common.nav.dashboard') }}</span>

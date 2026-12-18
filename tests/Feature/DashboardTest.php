@@ -85,8 +85,14 @@ it('offers a button to the events on every panel page except the event list itse
     $this->actingAs(User::factory()->organizer()->create());
 
     foreach (['dashboard', 'manage.events.index', 'profile.edit'] as $page) {
-        $this->get(route($page))->assertSeeInOrder(['panel-topbar-action', route('events.index'), __('events.title')]);
+        $this->get(route($page))->assertSeeInOrder(['class="panel-topbar"', 'panel-topbar-action" href="'.route('events.index').'"'], escape: false);
     }
 
-    $this->get(route('events.index'))->assertOk()->assertDontSee('panel-topbar-action');
+    $this->get(route('events.index'))->assertOk()->assertDontSee('panel-topbar-action" href="'.route('events.index').'"', escape: false);
 });
+
+it('offers a button to the home page on every panel page', function (string $page) {
+    $this->actingAs(User::factory()->admin()->create())->get(route($page))
+        ->assertOk()
+        ->assertSee('panel-topbar-action" href="'.route('home').'"', escape: false);
+})->with(['dashboard', 'events.index', 'manage.events.index', 'profile.edit', 'admin.users.index']);

@@ -8,6 +8,7 @@ return [
         'login' => 'Giriş yap',
         'register' => 'Üye ol',
         'logout' => 'Çıkış yap',
+        'home' => 'Ana sayfa',
         'dashboard' => 'Panel',
         'profile' => 'Profil',
         'admin' => 'Yönetim',

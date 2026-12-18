@@ -4,6 +4,8 @@ namespace App\Enums;
 
 enum EventStatus: string
 {
+    use HasOptions;
+
     case Draft = 'draft';
     case Published = 'published';
     case Cancelled = 'cancelled';

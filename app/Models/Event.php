@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property EventStatus $status
  * @property CarbonImmutable $starts_at
  * @property CarbonImmutable $ends_at
+ * @property-read int $active_registrations_count withCount('activeRegistrations') ile yüklenir
  */
 #[Fillable([
     'category_id',
@@ -37,6 +38,8 @@ class Event extends Model
 {
     /** @use HasFactory<EventFactory> */
     use HasFactory, SoftDeletes;
+
+    public const string COVER_IMAGE_DIRECTORY = 'event-covers';
 
     /** @var array<string, mixed> */
     protected $attributes = [
@@ -141,9 +144,34 @@ class Event extends Model
             ->when($to, fn (Builder $query, CarbonInterface $to) => $query->where('starts_at', '<=', $to->endOfDay()));
     }
 
+    /**
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function withStatus(Builder $query, ?EventStatus $status): void
+    {
+        $query->when($status, fn (Builder $query, EventStatus $status) => $query->where('status', $status));
+    }
+
     public function hasStarted(): bool
     {
         return $this->starts_at->isNowOrPast();
+    }
+
+    /** Arayüz için; asıl denetim, kilit altında RegisterForEventAction'da yapılır. */
+    public function isOpenForRegistration(): bool
+    {
+        return $this->status === EventStatus::Published && ! $this->hasStarted();
+    }
+
+    public function remainingSeats(): int
+    {
+        return max(0, $this->capacity - $this->active_registrations_count);
+    }
+
+    public function isFull(): bool
+    {
+        return $this->remainingSeats() === 0;
     }
 
     public function getRouteKeyName(): string

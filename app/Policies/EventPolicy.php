@@ -29,9 +29,17 @@ class EventPolicy
         return $user->isAdmin() || $user->isOrganizer();
     }
 
+    /** İptal edilen etkinlik, kayıtlı kişilerin gördüğü hâliyle kalır. */
     public function update(User $user, Event $event): bool
     {
-        return $this->manages($user, $event);
+        return $this->manages($user, $event) && $event->status !== EventStatus::Cancelled;
+    }
+
+    public function cancel(User $user, Event $event): bool
+    {
+        return $this->manages($user, $event)
+            && $event->status->canTransitionTo(EventStatus::Cancelled)
+            && ! $event->hasStarted();
     }
 
     public function delete(User $user, Event $event): bool

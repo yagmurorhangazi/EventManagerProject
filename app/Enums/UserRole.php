@@ -4,6 +4,8 @@ namespace App\Enums;
 
 enum UserRole: string
 {
+    use HasOptions;
+
     case Admin = 'admin';
     case Organizer = 'organizer';
     case Attendee = 'attendee';

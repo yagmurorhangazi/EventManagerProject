@@ -9,7 +9,7 @@
     $id = $attributes->get('id', $name);
     $error = $errors->getBag($bag)->first($name);
     $describedBy = collect(["{$id}-error" => $error, "{$id}-help" => $help])->filter()->keys()->implode(' ');
-    $current = $type === 'password' ? null : old($name, $value);
+    $current = in_array($type, ['password', 'file'], true) ? null : old($name, $value);
     $controlAttributes = $attributes
         ->class([$control === 'select' ? 'form-select' : 'form-control', 'is-invalid' => $error])
         ->merge([

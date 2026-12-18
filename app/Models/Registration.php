@@ -48,6 +48,11 @@ class Registration extends Model
         return $this->belongsTo(User::class)->withTrashed();
     }
 
+    public function isActive(): bool
+    {
+        return $this->cancelled_at === null;
+    }
+
     /**
      * @param  Builder<$this>  $query
      */

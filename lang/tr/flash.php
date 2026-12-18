@@ -14,6 +14,14 @@ return [
     'user-deleted' => 'Kullanıcı silindi.',
     'user-restored' => 'Kullanıcı geri alındı.',
 
+    'event-created' => 'Etkinlik oluşturuldu.',
+    'event-updated' => 'Etkinlik güncellendi.',
+    'event-cancelled' => 'Etkinlik iptal edildi.',
+    'event-deleted' => 'Etkinlik silindi.',
+
+    'registered' => 'Kaydın alındı. Görüşmek üzere!',
+    'registration-cancelled' => 'Kaydın iptal edildi.',
+
     'application-submitted' => 'Başvurun alındı.',
     'application-reviewed' => 'Başvuru değerlendirildi.',
 ];

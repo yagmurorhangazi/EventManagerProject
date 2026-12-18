@@ -69,6 +69,10 @@
         max-width: 52ch;
         color: rgba(bs.$white, 0.8);
     }
+
+    &__search {
+        max-width: 36rem;
+    }
 }
 
 // Giriş, üye kaydı ve şifre ekranları.
@@ -89,4 +93,103 @@
 // Kartın kendi kenarlığı varken son satırın çizgisi çift görünmesin.
 .card .table > tbody > tr:last-child > * {
     border-bottom: 0;
+}
+
+// Filtre düğmeleri, etiketli alanların giriş kutularıyla aynı hizada başlasın.
+.filter-actions {
+    margin-bottom: 1rem;
+
+    @include bs.media-breakpoint-up(sm) {
+        padding-top: 2rem;
+    }
+}
+
+.event-card {
+    overflow: hidden;
+    transition: border-color 0.15s ease-in-out;
+
+    &:hover,
+    &:focus-within {
+        border-color: bs.$primary;
+    }
+}
+
+.event-cover {
+    position: relative;
+    aspect-ratio: 16 / 8;
+    overflow: hidden;
+    color: bs.$white;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__date {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        padding: 1rem;
+        display: flex;
+        align-items: baseline;
+        gap: 0.4rem;
+        line-height: 1;
+    }
+
+    &__day {
+        font-size: 3.5rem;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+    }
+
+    &__month {
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    // Fotoğrafın üzerinde tarih her zaman okunaklı kalsın.
+    img + &__date {
+        padding: 0.5rem 0.75rem;
+        background-color: rgba(bs.$dark, 0.88);
+        border-top-right-radius: bs.$border-radius;
+    }
+
+    img + &__date &__day {
+        font-size: 1.75rem;
+    }
+
+    img + &__date &__month {
+        font-size: 1rem;
+    }
+
+    &--large {
+        aspect-ratio: 16 / 7;
+        border-radius: bs.$border-radius-lg;
+    }
+
+    &--0 {
+        background-color: bs.$primary;
+    }
+
+    &--1 {
+        background-color: bs.$dark;
+    }
+
+    &--2 {
+        background-color: bs.$danger;
+    }
+
+    &--3 {
+        background-color: bs.$success;
+    }
+
+    &--4 {
+        color: bs.$dark;
+        background-color: bs.$warning;
+    }
+}
+
+.event-description {
+    max-width: 68ch;
 }

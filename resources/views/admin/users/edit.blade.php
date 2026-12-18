@@ -10,7 +10,7 @@
                 <x-form.select
                     name="role"
                     :value="$user->role->value"
-                    :options="collect(UserRole::cases())->mapWithKeys(fn (UserRole $role) => [$role->value => $role->label()])"
+                    :options="UserRole::options()"
                     :help="__('users.role_help')"
                     required
                 />

@@ -7,6 +7,7 @@ use App\Models\User;
 
 // Geçersiz veriyle de 403 dönmeli: yetki, doğrulamadan önce denetlenir.
 dataset('admin requests', [
+    'list all events' => ['get', fn () => route('admin.events.index')],
     'list categories' => ['get', fn () => route('admin.categories.index')],
     'new category form' => ['get', fn () => route('admin.categories.create')],
     'store category' => ['post', fn () => route('admin.categories.store')],

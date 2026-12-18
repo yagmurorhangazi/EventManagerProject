@@ -12,6 +12,7 @@
 
         <div id="main-nav" class="collapse navbar-collapse">
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <x-nav-link route="events.index">{{ __('events.title') }}</x-nav-link>
                 @guest
                     <x-nav-link route="login">{{ __('common.nav.login') }}</x-nav-link>
                     <li class="nav-item">
@@ -19,12 +20,16 @@
                     </li>
                 @else
                     <x-nav-link route="dashboard">{{ __('common.nav.dashboard') }}</x-nav-link>
+                    @can('create', App\Models\Event::class)
+                        <x-nav-link route="manage.events.index">{{ __('events.mine') }}</x-nav-link>
+                    @endcan
                     @can('viewAny', App\Models\User::class)
                         <li class="nav-item dropdown">
                             <button @class(['nav-link dropdown-toggle', 'active' => request()->routeIs('admin.*')]) type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 {{ __('common.nav.admin') }}
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ route('admin.events.index') }}">{{ __('events.all') }}</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.organizer-applications.index') }}">{{ __('organizer_applications.title') }}</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.users.index') }}">{{ __('users.title') }}</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.categories.index') }}">{{ __('categories.title') }}</a></li>

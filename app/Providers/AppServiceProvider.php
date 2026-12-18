@@ -2,18 +2,26 @@
 
 namespace App\Providers;
 
+use App\Contracts\ImageStorage;
+use App\Services\PublicDiskImageStorage;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    private const int REGISTRATION_REQUESTS_PER_MINUTE = 10;
+
     public function register(): void
     {
-        //
+        // Görselleri S3'e taşımak için yalnızca bu satır değişir.
+        $this->app->bind(ImageStorage::class, PublicDiskImageStorage::class);
     }
 
     public function boot(): void
@@ -29,5 +37,8 @@ class AppServiceProvider extends ServiceProvider
         Date::use(CarbonImmutable::class);
 
         Paginator::defaultView('pagination');
+
+        RateLimiter::for('registrations', fn (Request $request): Limit => Limit::perMinute(self::REGISTRATION_REQUESTS_PER_MINUTE)
+            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 }

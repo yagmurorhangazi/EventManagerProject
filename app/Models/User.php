@@ -62,6 +62,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Registration::class);
     }
 
+    public function isRegisteredFor(Event $event): bool
+    {
+        return $this->registrations()->active()->whereBelongsTo($event)->exists();
+    }
+
     /**
      * @return HasMany<OrganizerApplication, $this>
      */

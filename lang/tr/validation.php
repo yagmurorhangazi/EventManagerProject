@@ -164,5 +164,6 @@ return [
         'email' => 'E-posta adresi',
         'password' => 'Şifre',
         'current_password' => 'Mevcut şifre',
+        'password_confirmation' => 'Şifre tekrarı',
     ],
 ];

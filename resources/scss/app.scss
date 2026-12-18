@@ -9,6 +9,10 @@
     $body-color: #1b2b30,
     $body-bg: #f6f8f8,
     $border-color: #d7dfe0,
+    $card-bg: #fff,
+    $card-border-color: #d7dfe0,
+    $input-bg: #fff,
+    $input-border-color: #b4c1c4,
     $font-family-sans-serif: ('Figtree Variable', system-ui, sans-serif),
     $headings-font-weight: 700,
     $display-font-weight: 700,
@@ -59,4 +63,9 @@
         max-width: 52ch;
         color: rgba(bs.$white, 0.8);
     }
+}
+
+// Giriş, üye kaydı ve şifre ekranları.
+.auth-panel {
+    max-width: 30rem;
 }

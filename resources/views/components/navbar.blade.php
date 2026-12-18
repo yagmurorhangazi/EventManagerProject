@@ -4,5 +4,37 @@
             <i class="bi bi-calendar2-event text-primary" aria-hidden="true"></i>
             {{ config('app.name') }}
         </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
+                aria-controls="main-nav" aria-expanded="false" aria-label="{{ __('common.nav.toggle') }}">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div id="main-nav" class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                @guest
+                    <x-nav-link route="login">{{ __('common.nav.login') }}</x-nav-link>
+                    <li class="nav-item">
+                        <a class="btn btn-primary mt-2 mt-lg-0" href="{{ route('register') }}">{{ __('common.nav.register') }}</a>
+                    </li>
+                @else
+                    <x-nav-link route="dashboard">{{ __('common.nav.dashboard') }}</x-nav-link>
+                    <li class="nav-item dropdown">
+                        <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ auth()->user()->name }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ route('profile.edit') }}">{{ __('common.nav.profile') }}</a></li>
+                            <li>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button class="dropdown-item" type="submit">{{ __('common.nav.logout') }}</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                @endguest
+            </ul>
+        </div>
     </div>
 </nav>

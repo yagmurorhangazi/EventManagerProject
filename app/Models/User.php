@@ -2,24 +2,35 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
+ * "role" bilerek $fillable dışında: rol yalnızca ilgili Action içinde açıkça atanır.
+ *
  * @property CarbonImmutable|null $email_verified_at
+ * @property UserRole $role
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'role' => UserRole::Attendee->value,
+    ];
 
     /**
      * @return array<string, string>
@@ -29,6 +40,46 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'immutable_datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
         ];
+    }
+
+    /**
+     * @return HasMany<Event, $this>
+     */
+    public function organizedEvents(): HasMany
+    {
+        return $this->hasMany(Event::class, 'organizer_id');
+    }
+
+    /**
+     * @return HasMany<Registration, $this>
+     */
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(Registration::class);
+    }
+
+    /**
+     * @return HasMany<OrganizerApplication, $this>
+     */
+    public function organizerApplications(): HasMany
+    {
+        return $this->hasMany(OrganizerApplication::class);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
+    public function isOrganizer(): bool
+    {
+        return $this->role === UserRole::Organizer;
+    }
+
+    public function isAttendee(): bool
+    {
+        return $this->role === UserRole::Attendee;
     }
 }
